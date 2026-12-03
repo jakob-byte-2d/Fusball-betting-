@@ -4,8 +4,8 @@
 
 create table if not exists fb_rooms (
   id text primary key,
-  team_a text not null default 'Rød',
-  team_b text not null default 'Blå',
+  team_a text not null default 'Lag 1',
+  team_b text not null default 'Lag 2',
   odds_a numeric(6,2) not null default 1.90,
   odds_b numeric(6,2) not null default 1.90,
   goals smallint[] not null default '{}',   -- 0 = mål til lag A, 1 = mål til lag B, i rekkefølge
@@ -212,8 +212,8 @@ begin
     raise exception 'Oddsen kan bare endres før første mål.';
   end if;
   update fb_rooms set
-    team_a = coalesce(nullif(left(btrim(p_team_a), 24), ''), 'Rød'),
-    team_b = coalesce(nullif(left(btrim(p_team_b), 24), ''), 'Blå'),
+    team_a = coalesce(nullif(left(btrim(p_team_a), 24), ''), 'Lag 1'),
+    team_b = coalesce(nullif(left(btrim(p_team_b), 24), ''), 'Lag 2'),
     odds_a = round(p_odds_a, 2), odds_b = round(p_odds_b, 2),
     rev = rev + 1, updated_at = now()
   where id = p_room;

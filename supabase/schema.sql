@@ -268,3 +268,14 @@ begin
 end $$;
 
 revoke execute on function fb_auth(text, text) from public, anon, authenticated;
+
+-- Nye Supabase-prosjekter gir ikke anon tilgang automatisk, så det gis eksplisitt her.
+grant usage on schema public to anon, authenticated;
+grant select on fb_rooms, fb_players, fb_bets to anon, authenticated;
+grant execute on function
+  fb_win_p(int, int, float8), fb_solve_p(float8), fb_live_odds(fb_rooms),
+  fb_join(text, text), fb_bet(text, bigint, int, int, int), fb_claim(text, text),
+  fb_goal(text, text, int), fb_undo(text, text), fb_set_open(text, text, boolean),
+  fb_setup(text, text, text, text, numeric, numeric), fb_delete_bet(text, text, bigint),
+  fb_new_match(text, text), fb_reset(text, text), fb_change_pin(text, text, text)
+to anon, authenticated;

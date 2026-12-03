@@ -9,63 +9,89 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE office game night in Rambøll's colours: calm, airy, corporate but fun
-   IDEA a foosball table finished in the company palette: aluminium frame, deep blue playing field, cyan and dark-blue teams
-   PICTURE the table from above: bead rails show the score, each half carries its team's live odds and win chance
+/* VOICE office game night in Rambøll's colours, dressed as a sportsbook: calm, airy, a little cheeky
+   IDEA foosball tables finished in the company palette, listed like events on a betting site
+   PICTURE one table per match seen from above: bead rails show the score, each half carries its team's live odds button
    COLOUR white ground, Rambøll dark blue #05326E as ink and pitch, cyan #00A0DC as accent and team 1, dark blue as team 2
    TYPE Figtree throughout: heavy for scores and odds, uppercase labels for card titles as on ramboll.com
-   LAYOUT title, table full width, then cards in two columns (one column on phones); bookmaker tabs only on the bookmaker's phone */
-:root{color-scheme:light dark;--cyan:#00A0DC;--navy:#05326E;--bg:light-dark(#ffffff,#021a3a);--ink:light-dark(#05326E,#eaf3fb);--mute:light-dark(#4f6584,#9fb6cf);--line:light-dark(#d9e2ec,#183c69);--card:light-dark(#f2f6fa,#062a57);--accent:light-dark(#0079a8,#3fc4f4);--ta:#00A0DC;--tb:light-dark(#05326E,#7fa6d9);--danger:light-dark(#c4302b,#ff8a80);--frame:light-dark(#e3eaf1,#0b3466);--pitch:#05326E}
+   LAYOUT sportsbook top bar, match tables (two side by side on wide screens), then bet slip, bets and standings */
+:root{color-scheme:light dark;--cyan:#00A0DC;--navy:#05326E;--bg:light-dark(#ffffff,#021a3a);--ink:light-dark(#05326E,#eaf3fb);--mute:light-dark(#4f6584,#9fb6cf);--line:light-dark(#d9e2ec,#183c69);--card:light-dark(#f2f6fa,#062a57);--accent:light-dark(#0079a8,#3fc4f4);--ta:#00A0DC;--tb:light-dark(#05326E,#7fa6d9);--danger:light-dark(#c4302b,#ff8a80);--frame:light-dark(#e3eaf1,#0b3466)}
 @media (prefers-color-scheme:dark){:root{--bg:#021a3a;--ink:#eaf3fb;--mute:#9fb6cf;--line:#183c69;--card:#062a57;--accent:#3fc4f4;--tb:#7fa6d9;--danger:#ff8a80;--frame:#0b3466}}
 @media (prefers-color-scheme:light){:root{--bg:#ffffff;--ink:#05326E;--mute:#4f6584;--line:#d9e2ec;--card:#f2f6fa;--accent:#0079a8;--tb:#05326E;--danger:#c4302b;--frame:#e3eaf1}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1040px;margin:0 auto;padding:20px max(16px,4vw,env(safe-area-inset-right)) 56px max(16px,4vw,env(safe-area-inset-left))}
-.top{margin-bottom:18px;padding-left:14px;border-left:4px solid var(--cyan)}
-h1{font:800 clamp(32px,6vw,48px)/1.05 Figtree,sans-serif;letter-spacing:-.02em;margin:0}
-.sub{color:var(--mute);margin:4px 0 0}
-.tbl{background:var(--frame);border-radius:10px;padding:10px 12px 14px}
-.rails{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,40px);padding:4px 6px 12px}
+.bar{position:sticky;top:0;z-index:10;background:#021a3a;color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.barin{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:8px max(16px,4vw,env(safe-area-inset-right)) 8px max(16px,4vw,env(safe-area-inset-left))}
+.brand{display:grid;gap:3px}
+.logo{margin:0;display:flex;align-items:center;font:900 clamp(27px,6.5vw,36px)/1 Figtree,sans-serif;letter-spacing:-.045em;color:#fff;transform:skewX(-9deg);white-space:nowrap}
+.logo::before{content:"";flex:none;width:.62em;height:.62em;margin-right:.08em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0 12%,#00A0DC 13% 58%,#00618a);box-shadow:inset -.05em -.06em 0 rgba(0,0,0,.25)}
+.logo span{color:#00A0DC}
+.slogan{margin:0 0 0 calc(clamp(27px,6.5vw,36px)*.7);font:600 13px/1 Figtree,sans-serif;letter-spacing:.03em;color:#9fd8f2;transform:skewX(-9deg);white-space:nowrap}
+.bal{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;color:#fff;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#00A0DC}
+.barbtn{background:#00A0DC;color:#021a3a;border:0;border-radius:999px;font-weight:800;min-height:40px;padding:6px 18px}
+.barbtn:hover:not(:disabled){background:#33b8ea}
+.wrap{max-width:1040px;margin:0 auto;padding:16px max(16px,4vw,env(safe-area-inset-right)) 56px max(16px,4vw,env(safe-area-inset-left))}
+.state{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:500}
+.state::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.state.err::before{background:var(--danger)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 4px;max-width:420px}
+.tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cyan)}
+.matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:12px}
+.empty{background:var(--card);border-radius:6px;padding:24px;color:var(--mute);margin:0}
+.match{background:var(--card);border-radius:6px;padding:14px;display:grid;gap:10px;align-content:start}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt{font:800 20px/1.2 Figtree,sans-serif;letter-spacing:-.01em;text-transform:none;margin:0;color:var(--ink)}
+.live{flex:none;font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 8px;border-radius:3px;background:#e0302b;color:#fff}
+.live.pre{background:var(--bg);color:var(--ink)}
+.live.end{background:var(--ink);color:var(--bg)}
+.tbl{background:var(--frame);border-radius:8px;padding:8px 10px 10px}
+.rails{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,32px);padding:2px 4px 10px}
 .rail{display:flex;gap:3px;align-items:center;position:relative;min-height:12px}
 .rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:color-mix(in srgb,var(--mute) 55%,transparent)}
 .rail.b{flex-direction:row-reverse}
-.bead{position:relative;flex:1;max-width:22px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#e6edf4 55%,#a9b9ca)}
+.bead{position:relative;flex:1;max-width:20px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#e6edf4 55%,#a9b9ca)}
 .rail.a .bead.on{background:radial-gradient(circle at 35% 30%,#9be3ff,#00A0DC 55%,#006a94)}
 .rail.b .bead.on{background:radial-gradient(circle at 35% 30%,#7fa6d9,#05326E 55%,#011733)}
 @media (prefers-color-scheme:dark){.rail.b .bead.on{background:radial-gradient(circle at 35% 30%,#e3eefa,#7fa6d9 55%,#3d6db0)}}
 .rail.a .bead.on+.bead:not(.on){margin-left:12px}
 .rail.b .bead.on+.bead:not(.on){margin-right:12px}
-.pitch{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:clamp(190px,30vw,270px);border:3px solid rgba(255,255,255,.8);border-radius:3px;overflow:hidden;color:#fff;background:repeating-linear-gradient(90deg,#05326E 0 12.5%,#073a7c 12.5% 25%)}
+.pitch{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:clamp(170px,24vw,220px);border:3px solid rgba(255,255,255,.8);border-radius:3px;overflow:hidden;color:#fff;background:repeating-linear-gradient(90deg,#05326E 0 12.5%,#073a7c 12.5% 25%)}
 .pitch::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.8)}
-.pitch::after{content:"";position:absolute;left:50%;top:50%;width:clamp(60px,14vw,120px);aspect-ratio:1;border:3px solid rgba(255,255,255,.8);border-radius:50%;transform:translate(-50%,-50%)}
-.half{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 12px 16px clamp(22px,5vw,46px)}
-.half.b{align-items:flex-end;text-align:right;padding:16px clamp(22px,5vw,46px) 16px 12px}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:clamp(56px,11vw,100px);aspect-ratio:1;border:3px solid rgba(255,255,255,.8);border-radius:50%;transform:translate(-50%,-50%)}
+.half{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:14px 10px 14px clamp(20px,4vw,34px)}
+.half.b{align-items:flex-end;text-align:right;padding:14px clamp(20px,4vw,34px) 14px 10px}
 .half::before{content:"";position:absolute;top:36%;height:28%;width:9px;left:-3px;background:rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.8);border-left:0}
 .half.b::before{left:auto;right:-3px;border-left:3px solid rgba(255,255,255,.8);border-right:0}
-.nm{font:600 17px/1.2 Figtree,sans-serif;display:flex;align-items:center;gap:8px;max-width:100%}
+.nm{font:600 16px/1.2 Figtree,sans-serif;display:flex;align-items:center;gap:8px;max-width:100%}
 .nm span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .nm::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#00A0DC}
 .half.b .nm{flex-direction:row-reverse}
 .half.b .nm::before{background:#011733}
-.sc{font:800 clamp(56px,12vw,100px)/.85 Figtree,sans-serif;letter-spacing:-.03em}
-.od{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.half.b .od{flex-direction:row-reverse}
-.od b{background:#fff;color:#0079a8;font:800 clamp(20px,3.6vw,28px)/1 Figtree,sans-serif;padding:5px 10px;border-radius:3px}
-.half.a .od b{box-shadow:inset 0 -4px 0 #00A0DC}
-.half.b .od b{color:#05326E;box-shadow:inset 0 -4px 0 #05326E}
-.od span{font-size:14px;white-space:nowrap;color:#d6e6f7}
-.state{display:flex;align-items:center;gap:8px;margin:12px 2px 0;font-weight:500}
-.state::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--cyan)}
-.state.shut::before{background:#e0a100}
-.state.end::before{background:var(--ink)}
-.state.wait::before{background:var(--mute)}
-.state.err::before{background:var(--danger)}
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:22px 0 0;max-width:420px}
-.tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cyan)}
-main{margin-top:18px}
+.sc{font:800 clamp(48px,10vw,80px)/.85 Figtree,sans-serif;letter-spacing:-.03em}
+.odd{min-height:44px;min-width:76px;padding:6px 14px;border:0;border-radius:3px;background:#fff;color:#0079a8;font:800 clamp(20px,3.6vw,25px)/1 Figtree,sans-serif;box-shadow:inset 0 -4px 0 #00A0DC;display:inline-flex;align-items:center;justify-content:center}
+.odd.b{color:#05326E;box-shadow:inset 0 -4px 0 #05326E}
+button.odd:hover:not(:disabled){background:#e6f6fc}
+.odd[aria-pressed=true],.odd[aria-pressed=true]:hover:not(:disabled){background:#00A0DC;color:#021a3a;box-shadow:0 0 0 3px #fff}
+.odd.b[aria-pressed=true],.odd.b[aria-pressed=true]:hover:not(:disabled){background:#9fd8f2;color:#021a3a}
+button.odd:disabled{opacity:.55}
+.res{font:800 17px/1 Figtree,sans-serif;background:#fff;color:#05326E;padding:8px 12px;border-radius:3px}
+.mstate{margin:0;color:var(--mute);font-size:14px}
+.mstate b{color:var(--ink)}
+.adm{display:grid;gap:8px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.goal{min-height:78px;border:0;color:#fff;font:800 22px/1.1 Figtree,sans-serif;overflow-wrap:anywhere}
+.goal.a{background:#00A0DC;color:#021a3a}
+.goal.b{background:#05326E}
+@media (prefers-color-scheme:dark){.goal.b{background:#2f5fa3}}
+.ctl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctl3 button{font-size:15px;padding:8px 6px}
+.armed{color:var(--danger)!important;border-color:var(--danger)!important}
+main{margin-top:16px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
 .colst{display:grid;gap:16px}
 .narrow{max-width:460px}
@@ -81,33 +107,28 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .quick{display:flex;flex-wrap:wrap;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row input{flex:1 1 140px;width:auto}
+#slip{scroll-margin-top:84px}
 .me{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border-radius:4px;padding:10px 12px;border-left:4px solid var(--cyan)}
 .me div{flex:1}
 .me small{display:block;color:var(--mute);font-size:14px}
 .me b{font:800 22px/1.15 Figtree,sans-serif}
-.me .num{font:800 22px/1 Figtree,sans-serif}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-width:2px}
-.pick span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:anywhere}
-.pick b{font:800 28px/1 Figtree,sans-serif}
-.pick .a b{color:var(--accent)}
-.pick .b b{color:var(--tb)}
-.pick .a[aria-pressed=true]{border-color:var(--ta);background:color-mix(in srgb,var(--ta) 12%,var(--bg))}
-.pick .b[aria-pressed=true]{border-color:var(--tb);background:color-mix(in srgb,var(--tb) 12%,var(--bg))}
-.calc{margin:10px 0 0;color:var(--mute);font-size:15px}
-.go{width:100%;margin-top:14px;background:var(--navy);color:#fff;border-color:var(--navy);font-size:17px}
+.sel{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:4px;padding:10px 12px;margin-top:14px;min-height:62px;border:2px dashed var(--line)}
+.sel.on{border:2px solid var(--cyan)}
+.sel div{flex:1}
+.sel small{display:block;color:var(--mute);font-size:13px}
+.sel b{font-weight:700}
+.selo{font:800 26px/1 Figtree,sans-serif;color:var(--accent)}
+.hint0{color:var(--mute);font-size:15px}
+.calc{margin:10px 0 0;color:var(--mute);font-size:15px;min-height:1.5em}
+.go{width:100%;margin-top:12px;background:var(--navy);color:#fff;border-color:var(--navy);font-size:17px}
 .go:hover:not(:disabled){background:#0a4590;border-color:#0a4590}
 @media (prefers-color-scheme:dark){.go{background:var(--cyan);border-color:var(--cyan);color:#021a3a}}
-.msg{min-height:1.5em;margin:10px 0 0;font-size:15px}
-.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.goal{min-height:96px;border:0;color:#fff;font:800 26px/1.1 Figtree,sans-serif;overflow-wrap:anywhere}
-.goal.a{background:#00A0DC;color:#021a3a}
-.goal.b{background:#05326E}
-.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .full{width:100%;margin-top:10px}
 .danger{color:var(--danger)}
 .hint{color:var(--mute);font-size:14px;margin:8px 0 0}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;margin-top:0}
 .share{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .qr{flex:none;background:#fff;padding:10px;border-radius:4px;line-height:0}
 .qr img,.qr canvas{width:160px;height:160px}
@@ -123,33 +144,18 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px;background:var(--ta)}
 .dot.b{background:var(--tb)}
 .board{list-style:none;margin:0;padding:0}
-.board li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.board li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .board li:first-child{border-top:0}
 .board li.hint{display:block}
+.board small{display:block;color:var(--mute);font-size:13px}
 .rk{font:800 18px Figtree,sans-serif;color:var(--accent)}
-.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.d{color:var(--mute);font-size:14px;min-width:4.5em}
-.bar{position:sticky;top:0;z-index:10;background:#021a3a;color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(255,255,255,.08)}
-.barin{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:8px max(16px,4vw,env(safe-area-inset-right)) 8px max(16px,4vw,env(safe-area-inset-left))}
-.logo{margin:0;display:flex;align-items:center;font:900 clamp(27px,6.5vw,36px)/1 Figtree,sans-serif;letter-spacing:-.045em;color:#fff;transform:skewX(-9deg);white-space:nowrap}
-.logo::before{content:"";flex:none;width:.62em;height:.62em;margin-right:.08em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0 12%,#00A0DC 13% 58%,#00618a);box-shadow:inset -.05em -.06em 0 rgba(0,0,0,.25)}
-.logo span{color:#00A0DC}
-.brand{display:grid;gap:3px}
-.slogan{margin:0 0 0 calc(clamp(27px,6.5vw,36px)*.7);font:600 13px/1 Figtree,sans-serif;letter-spacing:.03em;color:#9fd8f2;transform:skewX(-9deg);white-space:nowrap}
-.bal{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.chip{display:flex;align-items:baseline;gap:6px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;font-weight:800;font-size:17px;color:#fff}
-.chip small{font-weight:500;font-size:13px;color:#b9cde3;max-width:7em;overflow:hidden;text-overflow:ellipsis}
-.barbtn{background:#00A0DC;color:#021a3a;border:0;border-radius:999px;font-weight:800;min-height:40px;padding:6px 18px}
-.barbtn:hover:not(:disabled){background:#33b8ea}
-.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-weight:600;color:var(--mute);font-size:14px}
-.live{font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 8px;border-radius:3px;background:#e0302b;color:#fff}
-.live.pre{background:var(--card);color:var(--ink)}
-.live.end{background:var(--ink);color:var(--bg)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:700}
 .rb{position:relative;display:inline-block;line-height:1;margin-right:.08em;font-weight:800}
 .rb::before,.rb::after{content:"";position:absolute;top:.04em;bottom:.06em;width:.065em;background:currentColor;border-radius:1px}
 .rb::before{left:.30em}
 .rb::after{left:.46em}
 .amt{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:max-content;max-width:min(92vw,520px);margin:0;background:#021a3a;color:#fff;padding:12px 16px;border-radius:6px;border:1px solid #00A0DC;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500}
 @media (prefers-reduced-motion:no-preference){.bead.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}}
 @keyframes pop{from{transform:scale(1.9)}to{transform:scale(1)}}
 </style>
@@ -165,41 +171,35 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </header>
 <div class="wrap">
-  <div class="mhead"><span class="live pre" id="live">FØR KAMP</span></div>
-
-  <section class="tbl" aria-label="Stilling og odds">
-    <div class="rails"><div class="rail a" id="ra"></div><div class="rail b" id="rb"></div></div>
-    <div class="pitch"><div class="half a" id="ha"></div><div class="half b" id="hb"></div></div>
-  </section>
-  <p class="state wait" id="state" aria-live="polite">Kobler til …</p>
+  <p class="state" id="state" aria-live="polite">Kobler til …</p>
 
   <div class="tabs" role="tablist" id="tabs" hidden>
     <button id="t-play" role="tab">Deltaker</button>
     <button id="t-book" role="tab">Bookmaker</button>
   </div>
 
+  <section class="matches" id="matchList" aria-label="Kamper"></section>
+
   <main>
   <section id="p-play" class="cols">
-    <div class="card">
-      <h2>Legg inn bett</h2>
+    <div class="card" id="slip">
+      <h2>Kupong</h2>
       <div id="joinBox">
         <label for="newName">Hva heter du?</label>
         <div class="row"><input id="newName" autocomplete="off" maxlength="24" placeholder="Navn"><button id="join">Bli med</button></div>
-        <p class="hint">Du får <span class="amt"><span class="rb" aria-hidden="true">R</span>1&nbsp;000</span> Rambucks å spille for.</p>
+        <p class="hint">Du får <span class="amt"><span class="rb" aria-hidden="true">R</span>1&nbsp;000</span> Rambucks å spille for i hver kamp.</p>
       </div>
       <div id="meBox" class="me" hidden></div>
-      <span class="lbl">Hvem vinner?</span>
-      <div class="pick" id="pick"></div>
+      <div class="sel" id="selLine"></div>
       <label for="stake">Innsats (Rambucks)</label>
       <div class="row"><input id="stake" type="number" inputmode="numeric" min="1" step="1" value="100">
         <div class="quick" id="quick"><button data-v="50">50</button><button data-v="100">100</button><button data-v="250">250</button><button data-v="all">Alt</button></div></div>
       <p class="calc" id="calc"></p>
-      <button class="go" id="place">Legg inn bett</button>
-      <p class="msg" id="msg" aria-live="polite"></p>
+      <button class="go" id="place">Velg en odds</button>
     </div>
     <div class="colst">
-      <div class="card"><h2>Bett i denne kampen</h2><div id="betsP"></div></div>
-      <div class="card"><h2>Stilling</h2><ol class="board" id="board"></ol></div>
+      <div class="card"><h2>Bett</h2><div id="betsP"></div></div>
+      <div class="card"><h2>Stilling</h2><ol class="board" id="board"></ol><p class="hint" id="boardHint"></p></div>
     </div>
   </section>
 
@@ -209,27 +209,20 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
       <p class="hint">Skriv inn PIN-en din. Første gang velger du PIN-en her. Den huskes på denne mobilen.</p>
       <label for="pinIn">PIN</label>
       <div class="row"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" minlength="4"><button id="pinGo">Lås opp</button></div>
-      <p class="msg" id="pmsg" aria-live="polite"></p>
     </div>
     <div id="adminBox" class="cols" hidden>
-      <div class="card">
-        <h2>Registrer mål</h2>
-        <div class="goals"><button class="goal a" id="gA"></button><button class="goal b" id="gB"></button></div>
-        <div class="ctl"><button id="undo">Angre siste mål</button><button id="toggle"></button></div>
-        <p class="hint" id="bank"></p>
-        <button class="full" id="newMatch"></button>
-        <p class="msg" id="bmsg" aria-live="polite"></p>
-      </div>
-      <div class="card">
-        <h2>Lag og utgangsodds</h2>
+      <div class="card" id="form">
+        <h2 id="formTitle">Ny kamp</h2>
+        <label for="fT">Navn på kampen</label>
+        <input id="fT" autocomplete="off" maxlength="40" placeholder="F.eks. Semifinale 2">
         <div class="g2">
           <label>Lag 1<input id="nA" autocomplete="off" maxlength="24"></label>
-          <label>Odds<input id="oA" inputmode="decimal" autocomplete="off"></label>
+          <label>Odds<input id="oA" inputmode="decimal" autocomplete="off" placeholder="1,90"></label>
           <label>Lag 2<input id="nB" autocomplete="off" maxlength="24"></label>
-          <label>Odds<input id="oB" inputmode="decimal" autocomplete="off"></label>
+          <label>Odds<input id="oB" inputmode="decimal" autocomplete="off" placeholder="1,90"></label>
         </div>
-        <button class="full" id="save">Lagre lag og odds</button>
         <p class="hint" id="lockHint"></p>
+        <div class="btns"><button class="go" id="save">Opprett kamp</button><button id="cancelEdit" hidden>Avbryt</button></div>
       </div>
       <div class="card">
         <h2>Inviter deltakere</h2>
@@ -248,6 +241,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
   </section>
   </main>
 </div>
+<p class="toast" id="toast" role="status" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -255,167 +249,198 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 <script>
 {
 const CFG=window.FB_CONFIG||{};
-const GOAL=10,START=1000,ROOM=CFG.room||'main';
+const GOAL=10,BUDGET=1000,ROOM=CFG.room||'main';
 const $=id=>document.getElementById(id);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,String(v))}catch(e){}return null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fO=o=>o==null?'–':(+o).toFixed(2).replace('.',',');
 const fP=n=>Math.round(n).toLocaleString('nb-NO');
-const sgn=n=>(n>0?'+':n<0?'−':'')+fP(Math.abs(n));
-const pct=x=>Math.round(x*100)+' %';
 const RB='<span class="rb" aria-hidden="true">R</span>';
 const fR=n=>`<span class="amt">${RB}${fP(n)}</span>`;
 const sR=n=>(n>0?'+':n<0?'−':'')+fR(Math.abs(n));
 const num=v=>parseFloat(String(v).replace(',','.'));
-// Samme modell som fb_win_p / fb_live_odds i databasen
+// Samme modell som fb_win_p / fb_match_odds i databasen
 const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 const winP=(a,b,p)=>{const na=GOAL-a,nb=GOAL-b;if(na<=0)return 1;if(nb<=0)return 0;let s=0;for(let k=0;k<nb;k++)s+=C(na-1+k,k)*p**na*(1-p)**k;return s};
 const solveP=t=>{let lo=.001,hi=.999;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(winP(0,0,m)<t)lo=m;else hi=m}return(lo+hi)/2};
-const modelOf=(oa,ob)=>{const ia=1/oa,ib=1/ob,tot=ia+ib;return{t:ia/tot,p:solveP(ia/tot),m:Math.max(0,tot-1)}};
+const modelOf=(oa,ob)=>{const ia=1/oa,ib=1/ob,tot=ia+ib;return{p:solveP(ia/tot),mg:Math.max(0,tot-1)}};
 
-let sb=null,R=null,P=[],B=[],err='',busy=false,lastGoal=-1,armed=null,armT,dirty=false,qrDone=false;
+let sb=null,M=[],P=[],B=[],err='',loaded=false,busy=false,armed=null,armT,editing=null,qrDone=false,toastT;
 let me=+ls('fb_me')||null,pin=ls('fb_pin')||'',pick=null;
 let tab=location.hash==='#bookmaker'?'book':'play';
+const prevLen={},pop={};
 const isBook=()=>!!pin||location.hash==='#bookmaker';
 
-const score=()=>R?[0,1].map(t=>R.goals.filter(g=>g===t).length):[0,0];
-const winner=()=>{const s=score();return s[0]>=GOAL?0:s[1]>=GOAL?1:-1};
-const live=()=>{if(!R)return[{x:.5,o:null},{x:.5,o:null}];const{p,m}=modelOf(+R.odds_a,+R.odds_b),s=score(),pa=winP(s[0],s[1],p);return[pa,1-pa].map(x=>({x,o:x<1e-9?null:Math.min(99,Math.max(1.01,Math.round(100/(x*(1+m)))/100))}))};
-const teams=()=>R?[R.team_a,R.team_b]:['Lag 1','Lag 2'];
+const score=m=>[0,1].map(t=>m.goals.filter(g=>g===t).length);
+const winner=m=>{const s=score(m);return s[0]>=GOAL?0:s[1]>=GOAL?1:-1};
+const live=m=>{const{p,mg}=modelOf(m.odds_a,m.odds_b),s=score(m),pa=winP(s[0],s[1],p);return[pa,1-pa].map(x=>x<1e-9?null:Math.min(99,Math.max(1.01,Math.round(100/(x*(1+mg)))/100)))};
+const matchOf=id=>M.find(x=>x.id===id);
+const teamsOf=m=>[m.team_a,m.team_b];
 const payout=b=>Math.round(b.stake*b.odds);
-const shown=pl=>{const w=winner();return pl.balance+(w<0?0:B.filter(b=>b.player_id===pl.id&&b.team===w).reduce((s,b)=>s+payout(b),0))};
+const betsOf=(pid,mid)=>B.filter(b=>b.player_id===pid&&b.match_id===mid);
+const left=(pid,mid)=>BUDGET-betsOf(pid,mid).reduce((s,b)=>s+b.stake,0);
+// Resultat i en ferdig kamp: gevinst minus innsats (budsjettet følger ikke med videre)
+const result=(pid,m)=>{const w=winner(m);if(w<0)return null;const bs=betsOf(pid,m.id);if(!bs.length)return null;return bs.reduce((s,b)=>s+(b.team===w?payout(b):0)-b.stake,0)};
 const nameOf=id=>(P.find(p=>p.id===id)||{}).name||'?';
-const say=(t,el='msg')=>{$(el).textContent=t};
-const sayH=(t,el='msg')=>{$(el).innerHTML=t};
+const say=(t,html)=>{const el=$('toast');if(html)el.innerHTML=t;else el.textContent=t;el.hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>{el.hidden=true},4500)};
 const nice=e=>(e&&e.message)||'Noe gikk galt. Prøv igjen.';
 
+const stopEdit=()=>{editing=null;for(const id of['fT','nA','oA','nB','oB'])$(id).value=''};
+const startEdit=m=>{editing=m.id;$('fT').value=m.title;$('nA').value=m.team_a;$('nB').value=m.team_b;$('oA').value=fO(m.odds_a);$('oB').value=fO(m.odds_b);render();$('form').scrollIntoView({behavior:'smooth',block:'start'})};
+
 const reload=async()=>{
-  const prev=R?R.goals.length:null;
-  const r=await sb.from('fb_rooms').select('*').eq('id',ROOM).maybeSingle();
-  if(r.error)throw r.error;
-  if(!r.data)throw new Error('Fant ikke kampen i databasen.');
-  R=r.data;R.goals=R.goals||[];
+  const m=await sb.from('fb_matches').select('id,title,team_a,team_b,odds_a,odds_b,goals,open,rev').eq('room',ROOM).eq('settled',false).order('id');
+  if(m.error)throw m.error;
+  const nm=m.data.map(x=>({...x,goals:x.goals||[],odds_a:+x.odds_a,odds_b:+x.odds_b}));
+  const ids=nm.map(x=>x.id);
   const[p,b]=await Promise.all([
-    sb.from('fb_players').select('id,name,balance').eq('room',ROOM).order('id'),
-    sb.from('fb_bets').select('id,player_id,team,stake,odds,at_score').eq('room',ROOM).eq('match_no',R.match_no).order('id')]);
+    sb.from('fb_players').select('id,name').eq('room',ROOM).order('id'),
+    ids.length?sb.from('fb_bets').select('id,player_id,match_id,team,stake,odds,at_score').in('match_id',ids).order('id'):Promise.resolve({data:[],error:null})]);
   if(p.error)throw p.error;if(b.error)throw b.error;
-  P=p.data;B=b.data.map(x=>({...x,odds:+x.odds}));
-  if(prev!=null&&R.goals.length===prev+1)lastGoal=R.goals[R.goals.length-1];
+  for(const x of nm){const pl=prevLen[x.id];if(pl!=null&&x.goals.length===pl+1)pop[x.id]=x.goals[x.goals.length-1];prevLen[x.id]=x.goals.length}
+  M=nm;P=p.data;B=b.data.map(x=>({...x,odds:+x.odds}));
   if(me&&!P.some(x=>x.id===me)){me=null;ls('fb_me',null)}
-  err='';
+  if(pick){const pm=matchOf(pick.m);if(!pm||winner(pm)>=0||live(pm)[pick.t]==null)pick=null}
+  if(editing&&!matchOf(editing))stopEdit();
+  err='';loaded=true;
 };
 const refresh=async()=>{if(!sb)return;try{await reload()}catch(e){err=nice(e)}render()};
 let rt;const soon=()=>{clearTimeout(rt);rt=setTimeout(refresh,120)};
-const call=async(fn,args,el,ok)=>{
+const call=async(fn,args,ok)=>{
   if(!sb||busy)return;busy=true;render();
-  try{const{data,error}=await sb.rpc(fn,args);if(error)throw error;if(ok)ok(data)}catch(e){say(nice(e),el)}
+  try{const{data,error}=await sb.rpc(fn,args);if(error)throw error;if(ok)ok(data)}catch(e){say(nice(e))}
   busy=false;await refresh();
 };
+const adm=(fn,extra={})=>call(fn,{p_room:ROOM,p_pin:pin,...extra});
 
-const renderTable=()=>{
-  const s=score(),w=winner(),L=live(),T=teams();
-  ['a','b'].forEach((k,t)=>{
-    $('r'+k).innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="bead${i<s[t]?' on':''}${t===lastGoal&&i===s[t]-1?' pop':''}"></i>`).join('');
-    $('h'+k).innerHTML=`<div class="nm"><span>${esc(T[t])}</span></div><div class="sc">${s[t]}</div>`+(!R?'':w<0?`<div class="od"><b>${fO(L[t].o)}</b></div>`:`<div class="od"><b>${w===t?'Vinner':'Tapte'}</b></div>`);
-  });
-  const st=$('state');
-  if(err){st.className='state err';st.textContent=err}
-  else if(!R){st.className='state wait';st.textContent='Kobler til …'}
-  else{st.className='state '+(w>=0?'end':R.open?'open':'shut');st.textContent=w>=0?`Kampen er over: ${T[w]} vant ${s[w]}–${s[1-w]}.`:R.open?'Betting er åpen. Oddsen oppdateres etter hvert mål.':'Betting er stengt akkurat nå.'}
-  lastGoal=-1;
+const admCtl=m=>{
+  const w=winner(m),T=teamsOf(m),bs=B.filter(b=>b.match_id===m.id),tot=bs.reduce((a,b)=>a+b.stake,0),pay=[0,1].map(x=>bs.filter(b=>b.team===x).reduce((a,b)=>a+payout(b),0)),ak='del'+m.id,dis=busy?' disabled':'';
+  const bank=!bs.length?'Ingen bett ennå.':w>=0?`Innsats ${fR(tot)}. Banken endte på ${sR(tot-pay[w])}.`:`Innsats ${fR(tot)}. Banken får ${sR(tot-pay[0])} hvis ${esc(T[0])} vinner og ${sR(tot-pay[1])} hvis ${esc(T[1])} vinner.`;
+  return`<div class="adm"><div class="goals"><button class="goal a" data-act="goal" data-t="0"${w>=0||busy?' disabled':''}>+1 ${esc(T[0])}</button><button class="goal b" data-act="goal" data-t="1"${w>=0||busy?' disabled':''}>+1 ${esc(T[1])}</button></div>`+
+    `<div class="ctl3"><button data-act="undo"${!m.goals.length||busy?' disabled':''}>Angre mål</button><button data-act="open"${w>=0||busy?' disabled':''}>${m.open?'Steng betting':'Åpne betting'}</button><button data-act="edit"${dis}>Rediger</button></div>`+
+    `<p class="hint">${bank}</p><button class="full danger${armed===ak?' armed':''}" data-act="del"${dis}>${armed===ak?'Trykk igjen for å slette kampen og bettene':'Slett kamp'}</button></div>`;
+};
+const renderMatches=()=>{
+  const el=$('matchList'),admin=tab==='book'&&!!pin;
+  if(!loaded){el.innerHTML='';return}
+  if(!M.length){el.innerHTML=`<p class="empty">${admin?'Ingen kamper ennå. Opprett den første under.':'Ingen kamper er klare ennå. Bookmakeren legger dem inn snart.'}</p>`;return}
+  el.innerHTML=M.map(m=>{
+    const s=score(m),w=winner(m),L=live(m),T=teamsOf(m);
+    const badge=w>=0?'<span class="live end">SLUTT</span>':m.goals.length?'<span class="live">LIVE</span>':'<span class="live pre">FØR KAMP</span>';
+    const half=(k,t)=>{
+      let o;
+      if(w>=0)o=`<span class="res">${w===t?'Vinner':'Tapte'}</span>`;
+      else if(admin)o=`<span class="odd ${k}">${fO(L[t])}</span>`;
+      else o=`<button class="odd ${k}" data-t="${t}" aria-pressed="${!!pick&&pick.m===m.id&&pick.t===t}" aria-label="Sats på ${esc(T[t])} til odds ${fO(L[t])}"${!m.open||L[t]==null?' disabled':''}>${fO(L[t])}</button>`;
+      return`<div class="half ${k}"><div class="nm"><span>${esc(T[t])}</span></div><div class="sc">${s[t]}</div>${o}</div>`;
+    };
+    const rails=['a','b'].map((k,t)=>`<div class="rail ${k}">${Array.from({length:GOAL},(_,i)=>`<i class="bead${i<s[t]?' on':''}${pop[m.id]===t&&i===s[t]-1?' pop':''}"></i>`).join('')}</div>`).join('');
+    let st=w>=0?`${esc(T[w])} vant ${s[w]}–${s[1-w]}.`:m.open?'Betting er åpen. Oddsen oppdateres etter hvert mål.':'Betting er stengt akkurat nå.';
+    if(!admin&&me){const r=result(me,m);st+=w>=0?(r==null?'':` Ditt resultat: <b>${sR(r)}</b>.`):` Du har <b>${fR(left(me,m.id))}</b> igjen her.`}
+    return`<article class="match" data-m="${m.id}"><div class="mtop"><h2 class="mt">${esc(m.title)}</h2>${badge}</div><div class="tbl"><div class="rails">${rails}</div><div class="pitch">${half('a',0)}${half('b',1)}</div></div><p class="mstate">${st}</p>${admin?admCtl(m):''}</article>`;
+  }).join('');
+  for(const k in pop)delete pop[k];
 };
 const betList=admin=>{
-  if(!B.length)return'<p class="hint">Ingen bett i denne kampen ennå.</p>';
-  const w=winner(),T=teams();
+  if(!B.length)return'<p class="hint">Ingen bett ennå.</p>';
   return[...B].reverse().map(b=>{
+    const m=matchOf(b.match_id);if(!m)return'';
+    const w=winner(m),T=teamsOf(m);
     const res=w<0?`<span class="tag">Kan gi ${fR(payout(b))}</span>`:b.team===w?`<span class="tag won">Vant ${fR(payout(b))}</span>`:'<span class="tag lost">Tapt</span>';
-    return`<div class="bet${b.player_id===me?' mine':''}"><div><b>${esc(nameOf(b.player_id))}</b>: ${fR(b.stake)} på <span class="dot ${b.team?'b':'a'}"></span>${esc(T[b.team])} til ${fO(b.odds)}<br><small>Lagt inn ved ${esc(b.at_score)}</small></div><div class="end">${res}${admin?`<button data-id="${b.id}" aria-label="Slett bettet og gi tilbake innsatsen">Slett</button>`:''}</div></div>`;
+    return`<div class="bet${b.player_id===me?' mine':''}"><div><b>${esc(nameOf(b.player_id))}</b>: ${fR(b.stake)} på <span class="dot ${b.team?'b':'a'}"></span>${esc(T[b.team])} til ${fO(b.odds)}<br><small>${esc(m.title)} · lagt inn ved ${esc(b.at_score)}</small></div><div class="end">${res}${admin?`<button data-id="${b.id}" aria-label="Slett bettet">Slett</button>`:''}</div></div>`;
   }).join('');
 };
 const renderPlay=()=>{
-  const w=winner(),L=live(),T=teams(),mp=P.find(x=>x.id===me);
+  const mp=P.find(x=>x.id===me);
   $('joinBox').hidden=!!mp;$('meBox').hidden=!mp;
-  if(mp)$('meBox').innerHTML=`<div><small>Du spiller som</small><b>${esc(mp.name)}</b></div><span class="num">${fR(shown(mp))}</span><button id="swap">Bytt</button>`;
-  $('join').disabled=!R||busy;
-  $('pick').innerHTML=[0,1].map(t=>`<button class="${t?'b':'a'}" data-t="${t}" aria-pressed="${pick===t}"${!R||w>=0||L[t].o==null?' disabled':''}><span>${esc(T[t])}</span><b>${fO(L[t].o)}</b></button>`).join('');
-  const st=Math.floor(+$('stake').value)||0,o=pick==null?null:L[pick].o;
-  $('calc').innerHTML=o&&st>0?`Mulig utbetaling: ${fR(st*o)} (gevinst ${fR(st*o-st)}).`:'Velg lag og innsats for å se mulig gevinst.';
-  const closed=!R||w>=0||!R.open;
-  $('place').disabled=closed||busy;
-  $('place').textContent=!R?'Kobler til …':w>=0?'Kampen er over':!R.open?'Betting er stengt':busy?'Sender …':'Legg inn bett';
+  if(mp)$('meBox').innerHTML=`<div><small>Du spiller som</small><b>${esc(mp.name)}</b></div><button id="swap">Bytt</button>`;
+  $('join').disabled=!loaded||busy;
+  const pm=pick&&matchOf(pick.m),o=pm?live(pm)[pick.t]:null,lf=pm?left(me,pm.id):BUDGET;
+  $('selLine').className='sel'+(pm?' on':'');
+  $('selLine').innerHTML=pm?`<div><small>${esc(pm.title)}${mp?` · ${fR(lf)} igjen`:''}</small><b><span class="dot ${pick.t?'b':'a'}"></span>${esc(teamsOf(pm)[pick.t])}</b></div><span class="selo">${fO(o)}</span><button id="unpick">Fjern</button>`:'<span class="hint0">Trykk på en odds i en kamp for å velge.</span>';
+  const st=Math.floor(+$('stake').value)||0;
+  $('calc').innerHTML=o&&st>0?`Mulig utbetaling: ${fR(st*o)} (gevinst ${fR(st*o-st)}).`:'';
+  $('place').disabled=!pm||!pm.open||o==null||busy||!loaded;
+  $('place').textContent=busy?'Sender …':!pm?'Velg en odds':!pm.open?'Betting er stengt':'Legg inn bett';
   $('betsP').innerHTML=betList(false);
-  const r=[...P].sort((a,b)=>shown(b)-shown(a));
-  $('board').innerHTML=r.length?r.map((p,i)=>`<li><span class="rk">${i+1}</span><span>${esc(p.name)}${p.id===me?' (deg)':''}</span><span class="num">${fR(shown(p))}</span><span class="num d">${sgn(shown(p)-START)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
+  const done=M.filter(m=>winner(m)>=0);
+  const rows=P.map(p=>{const parts=done.map(m=>[m,result(p.id,m)]).filter(x=>x[1]!=null);return{p,parts,tot:parts.reduce((s,x)=>s+x[1],0)}}).sort((a,b)=>b.tot-a.tot||a.p.name.localeCompare(b.p.name,'nb'));
+  $('board').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="rk">${i+1}</span><span>${esc(r.p.name)}${r.p.id===me?' (deg)':''}${r.parts.length?`<small>${r.parts.map(x=>`${esc(x[0].title)}: ${sR(x[1])}`).join(' · ')}</small>`:''}</span><span class="num">${sR(r.tot)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
+  $('boardHint').textContent=done.length?'Summen av resultatene i ferdige kamper. Alle starter hver kamp med 1 000 Rambucks.':'Stillingen fylles ut når den første kampen er ferdig.';
 };
-const syncInputs=()=>{if(!R||dirty)return;$('nA').value=R.team_a;$('nB').value=R.team_b;$('oA').value=fO(R.odds_a);$('oB').value=fO(R.odds_b)};
 const renderBook=()=>{
   $('lockBox').hidden=!!pin;$('adminBox').hidden=!pin;
-  if(!pin||!R)return;
-  const w=winner(),T=teams();
-  $('gA').textContent='+1 '+T[0];$('gB').textContent='+1 '+T[1];
-  $('gA').disabled=$('gB').disabled=w>=0||busy;
-  $('undo').disabled=!R.goals.length||busy;
-  $('toggle').textContent=R.open?'Steng betting':'Åpne betting';$('toggle').disabled=w>=0||busy;
-  const tot=B.reduce((a,b)=>a+b.stake,0),pay=[0,1].map(x=>B.filter(b=>b.team===x).reduce((a,b)=>a+payout(b),0));
-  $('bank').innerHTML=!B.length?'Ingen bett ennå.':w>=0?`Total innsats ${fR(tot)}. Banken endte på ${sR(tot-pay[w])}.`:`Total innsats ${fR(tot)}. Banken får ${sR(tot-pay[0])} hvis ${esc(T[0])} vinner og ${sR(tot-pay[1])} hvis ${esc(T[1])} vinner.`;
-  $('newMatch').textContent=armed==='new'?'Trykk igjen for å bekrefte':w>=0?'Ny kamp (betal ut gevinster)':'Avbryt kamp og gi tilbake innsatsene';
-  const lock=R.goals.length>0;$('oA').disabled=$('oB').disabled=lock;
-  syncInputs();
-  $('lockHint').textContent=lock?'Oddsen er låst mens kampen pågår. Lagnavnene kan fortsatt endres.':'Oddsen kan endres fram til første mål.';
-  $('reset').textContent=armed==='reset'?'Trykk igjen for å slette alle deltakere og bett':'Nullstill alt';
+  if(!pin)return;
+  const em=editing&&matchOf(editing),lock=!!em&&em.goals.length>0;
+  $('formTitle').textContent=em?'Rediger kamp':'Ny kamp';
+  $('save').textContent=em?'Lagre endringer':'Opprett kamp';
+  $('save').disabled=busy;
+  $('cancelEdit').hidden=!em;
+  $('oA').disabled=$('oB').disabled=lock;
+  $('lockHint').textContent=lock?'Oddsen er låst fordi kampen har startet. Navnene kan endres.':'Oddsen kan endres fram til første mål.';
+  $('reset').textContent=armed==='reset'?'Trykk igjen for å slette alle kamper, deltakere og bett':'Nullstill alt';
+  $('reset').classList.toggle('armed',armed==='reset');
   $('betsB').innerHTML=betList(true);
   const url=location.origin+location.pathname;
   $('link').textContent=url;
   if(!qrDone&&window.QRCode){new QRCode($('qr'),{text:url,width:320,height:320,colorDark:'#05326E',colorLight:'#ffffff'});qrDone=true}
 };
 const renderBar=()=>{
-  const mp=P.find(x=>x.id===me),w=winner(),n=R?R.goals.length:0,lv=$('live');
-  $('bal').innerHTML=mp?`<span class="chip"><small>${esc(mp.name)}</small>${fR(shown(mp))}</span>`:pin?'<span class="chip">Bookmaker</span>':'<button class="barbtn" id="barJoin">Bli med</button>';
-  if(!R){lv.className='live pre';lv.textContent='KOBLER TIL'}
-  else if(w>=0){lv.className='live end';lv.textContent='SLUTT'}
-  else if(n>0){lv.className='live';lv.textContent='LIVE'}
-  else{lv.className='live pre';lv.textContent='FØR KAMP'}
+  const mp=P.find(x=>x.id===me);
+  $('bal').innerHTML=mp?`<span class="chip">${esc(mp.name)}</span>`:pin?'<span class="chip">Bookmaker</span>':'<button class="barbtn" id="barJoin">Bli med</button>';
 };
 const render=()=>{
-  const bk=isBook();
-  if(!bk)tab='play';
+  const bk=isBook();if(!bk)tab='play';
   $('tabs').hidden=!bk;
   for(const k of['play','book']){$('t-'+k).setAttribute('aria-selected',tab===k);$('p-'+k).hidden=tab!==k}
-  renderTable();renderPlay();renderBook();renderBar();
+  const st=$('state');st.hidden=loaded&&!err;st.className='state'+(err?' err':'');st.textContent=err||'Kobler til …';
+  renderMatches();renderPlay();renderBook();renderBar();
 };
 const arm=(k,fn)=>{clearTimeout(armT);if(armed===k){armed=null;fn()}else{armed=k;armT=setTimeout(()=>{armed=null;render()},3000)}render()};
 
-$('bal').onclick=e=>{if(e.target.closest('#barJoin')){tab='play';render();$('newName').focus();$('newName').scrollIntoView({block:'center',behavior:'smooth'})}};
+$('bal').onclick=e=>{if(e.target.closest('#barJoin')){tab='play';render();$('newName').focus();$('slip').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('t-play').onclick=()=>{tab='play';render()};
 $('t-book').onclick=()=>{tab='book';render()};
 window.addEventListener('hashchange',()=>{if(location.hash==='#bookmaker')tab='book';render()});
-$('join').onclick=()=>{const n=$('newName').value.trim();if(!n)return say('Skriv inn navnet ditt.');call('fb_join',{p_room:ROOM,p_name:n},'msg',id=>{me=+id;ls('fb_me',me);$('newName').value='';say(`Velkommen, ${n}!`)})};
-$('newName').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
-$('meBox').onclick=e=>{if(e.target.closest('#swap')){me=null;ls('fb_me',null);say('');render()}};
-$('pick').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled){pick=+b.dataset.t;render()}};
-$('stake').oninput=renderPlay;
-$('quick').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const mp=P.find(x=>x.id===me);$('stake').value=b.dataset.v==='all'?(mp?mp.balance:''):b.dataset.v;renderPlay()};
-$('place').onclick=()=>{
-  if(!me)return say('Skriv inn navnet ditt først.');
-  if(pick==null)return say('Velg hvilket lag du tror vinner.');
-  const st=Math.floor(+$('stake').value);if(!(st>0))return say('Skriv inn hvor mye du vil satse.');
-  const t=pick,T=teams();
-  call('fb_bet',{p_room:ROOM,p_player:me,p_team:t,p_stake:st,p_rev:R.rev},'msg',o=>sayH(`Registrert: ${fR(st)} på ${esc(T[t])} til odds ${fO(o)}.`));
+$('matchList').onclick=e=>{
+  const card=e.target.closest('[data-m]'),b=e.target.closest('button');if(!card||!b||b.disabled)return;
+  const id=+card.dataset.m,m=matchOf(id);if(!m)return;
+  const act=b.dataset.act;
+  if(!act&&b.classList.contains('odd')){pick={m:id,t:+b.dataset.t};render();if(window.innerWidth<900)$('slip').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(act==='goal')adm('fb_goal',{p_match:id,p_team:+b.dataset.t});
+  else if(act==='undo')adm('fb_undo',{p_match:id});
+  else if(act==='open')adm('fb_set_open',{p_match:id,p_open:!m.open});
+  else if(act==='edit')startEdit(m);
+  else if(act==='del')arm('del'+id,()=>{if(pick&&pick.m===id)pick=null;if(editing===id)stopEdit();adm('fb_match_delete',{p_match:id})});
 };
-$('pinGo').onclick=()=>{const v=$('pinIn').value.trim();if(v.length<4)return say('PIN-en må ha minst 4 tegn.','pmsg');call('fb_claim',{p_room:ROOM,p_pin:v},'pmsg',okk=>{if(okk){pin=v;ls('fb_pin',v);$('pinIn').value='';say('','pmsg')}else say('Feil PIN.','pmsg')})};
+$('join').onclick=()=>{const n=$('newName').value.trim();if(!n)return say('Skriv inn navnet ditt.');call('fb_join',{p_room:ROOM,p_name:n},id=>{me=+id;ls('fb_me',me);$('newName').value='';say(`Velkommen, ${n}!`)})};
+$('newName').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+$('meBox').onclick=e=>{if(e.target.closest('#swap')){me=null;ls('fb_me',null);render()}};
+$('selLine').onclick=e=>{if(e.target.closest('#unpick')){pick=null;render()}};
+$('stake').oninput=renderPlay;
+$('quick').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('stake').value=b.dataset.v==='all'?(pick&&me?left(me,pick.m):BUDGET):b.dataset.v;renderPlay()};
+$('place').onclick=()=>{
+  if(!pick)return;
+  if(!me){say('Skriv inn navnet ditt først.');$('newName').focus();return}
+  const m=matchOf(pick.m);if(!m)return;
+  const st=Math.floor(+$('stake').value);if(!(st>0))return say('Skriv inn hvor mye du vil satse.');
+  const lf=left(me,m.id);if(st>lf)return say(`Du har bare ${fR(lf)} igjen i denne kampen.`,true);
+  const t=pick.t,T=teamsOf(m);
+  call('fb_bet',{p_room:ROOM,p_player:me,p_match:m.id,p_team:t,p_stake:st,p_rev:m.rev},o=>{pick=null;say(`Registrert: ${fR(st)} på ${esc(T[t])} til odds ${fO(o)}.`,true)});
+};
+$('pinGo').onclick=()=>{const v=$('pinIn').value.trim();if(v.length<4)return say('PIN-en må ha minst 4 tegn.');call('fb_claim',{p_room:ROOM,p_pin:v},ok=>{if(ok){pin=v;ls('fb_pin',v);$('pinIn').value=''}else say('Feil PIN.')})};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinGo').click()};
-const adm=(fn,extra={})=>call(fn,{p_room:ROOM,p_pin:pin,...extra},'bmsg');
-$('gA').onclick=()=>adm('fb_goal',{p_team:0});
-$('gB').onclick=()=>adm('fb_goal',{p_team:1});
-$('undo').onclick=()=>adm('fb_undo');
-$('toggle').onclick=()=>adm('fb_set_open',{p_open:!R.open});
-$('newMatch').onclick=()=>arm('new',()=>{pick=null;adm('fb_new_match')});
-$('reset').onclick=()=>arm('reset',()=>adm('fb_reset'));
+$('save').onclick=()=>{
+  const a=num($('oA').value),b=num($('oB').value);
+  if(!(a>1&&b>1&&a<100&&b<100))return say('Skriv inn odds mellom 1,01 og 99 for begge lagene.');
+  const was=editing;
+  call('fb_match_save',{p_room:ROOM,p_pin:pin,p_match:was||null,p_title:$('fT').value,p_team_a:$('nA').value,p_team_b:$('nB').value,p_odds_a:a,p_odds_b:b},()=>{stopEdit();say(was?'Kampen er lagret.':'Kampen er opprettet. Deltakerne kan satse på den nå.')});
+};
+$('cancelEdit').onclick=()=>{stopEdit();render()};
 $('betsB').onclick=e=>{const b=e.target.closest('[data-id]');if(b)adm('fb_delete_bet',{p_bet:+b.dataset.id})};
-['nA','nB','oA','oB'].forEach(id=>{$(id).oninput=()=>{dirty=true}});
-$('save').onclick=()=>{const a=num($('oA').value),b=num($('oB').value);if(!(a>1&&b>1&&a<100&&b<100))return say('Oddsen må være mellom 1,01 og 99.','bmsg');call('fb_setup',{p_room:ROOM,p_pin:pin,p_team_a:$('nA').value,p_team_b:$('nB').value,p_odds_a:a,p_odds_b:b},'bmsg',()=>{dirty=false;say('Lagret.','bmsg')})};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').textContent);say('Lenken er kopiert.','bmsg')}catch(e){say('Kunne ikke kopiere. Hold fingeren på lenken for å kopiere den.','bmsg')}};
-$('logout').onclick=()=>{pin='';ls('fb_pin',null);if(location.hash==='#bookmaker')history.replaceState(null,'',location.pathname);tab='play';render()};
+$('reset').onclick=()=>arm('reset',()=>{pick=null;stopEdit();adm('fb_reset')});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').textContent);say('Lenken er kopiert.')}catch(e){say('Kunne ikke kopiere. Hold fingeren på lenken for å kopiere den.')}};
+$('logout').onclick=()=>{pin='';ls('fb_pin',null);stopEdit();if(location.hash==='#bookmaker')history.replaceState(null,'',location.pathname);tab='play';render()};
 
 const boot=async()=>{
   render();
@@ -426,6 +451,7 @@ const boot=async()=>{
   if(pin){const{data}=await sb.rpc('fb_claim',{p_room:ROOM,p_pin:pin});if(data===false){pin='';ls('fb_pin',null);render()}}
   sb.channel('fb-'+ROOM)
     .on('postgres_changes',{event:'*',schema:'public',table:'fb_rooms',filter:'id=eq.'+ROOM},soon)
+    .on('postgres_changes',{event:'*',schema:'public',table:'fb_matches',filter:'room=eq.'+ROOM},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'fb_players',filter:'room=eq.'+ROOM},soon)
     .on('postgres_changes',{event:'*',schema:'public',table:'fb_bets',filter:'room=eq.'+ROOM},soon)
     .subscribe();

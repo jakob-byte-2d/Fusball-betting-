@@ -2,8 +2,10 @@
 
 *sustainable betting* – en enkel betting-app for fussball (første til 10). Det spilles med Rambucks (R med to streker), ikke ekte penger.
 
-- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for.
-- **Bookmakeren** åpner lenken med `#bookmaker` på slutten, velger en PIN første gang og har bookmaker-modusen på den mobilen etter det. Der settes lag og utgangsodds, og mål registreres.
+Flere kamper kan være åpne samtidig. Alle har R1 000 å satse for i hver kamp; gevinster betales ikke ut og overføres ikke mellom kamper. Stillingen summerer resultatene i ferdige kamper.
+
+- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for i hver kamp.
+- **Bookmakeren** åpner lenken med `#bookmaker` på slutten, velger en PIN første gang og har bookmaker-modusen på den mobilen etter det. Der opprettes kampene med lag og utgangsodds, og mål registreres per kamp.
 
 ## Slik justeres oddsen
 

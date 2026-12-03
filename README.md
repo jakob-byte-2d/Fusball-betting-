@@ -2,7 +2,11 @@
 
 *sustainable betting* – en enkel betting-app for fussball (første til 10). Det spilles med Rambucks (R med to streker), ikke ekte penger.
 
-Flere kamper kan være åpne samtidig. Alle har R1 000 å satse for i hver kamp; gevinster betales ikke ut og overføres ikke mellom kamper. Stillingen summerer resultatene i ferdige kamper.
+Det spilles én kamp om gangen («På bordet nå»), men det kan satses på neste kamp på forhånd. Alle har R1 000 å satse for i hver kamp; gevinster betales ikke ut og overføres ikke mellom kamper. Stillingen summerer resultatene i ferdige kamper.
+
+- **Vinner** og **Resultat** (eksakt sluttresultat, f.eks. 10–8). Første til 10 vinner.
+- **Dynamisk odds:** pengefordelingen flytter oddsen moderat (mer jo flere som har satset), og populære resultater får lavere odds (maks halvering). Kan slås av per kamp.
+- **Storskjerm:** åpne lenken med `#skjerm` på en laptop. Viser kampen på bordet, siste bett, stilling og QR-kode, med popup ved nye bett og «MÅL!» med lyd.
 
 - **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for i hver kamp.
 - **Bookmakeren** åpner lenken med `#bookmaker` på slutten, velger en PIN første gang og har bookmaker-modusen på den mobilen etter det. Der opprettes kampene med lag og utgangsodds, og mål registreres per kamp.
@@ -15,10 +19,11 @@ Fra utgangsoddsen regner appen ut hvor stor sjanse hvert lag har til å vinne et
 
 - `index.html` – hele appen
 - `config.js` – Supabase-adresse og publiserbar nøkkel
-- `supabase/schema.sql` – tabeller, tilgangsregler og funksjoner (kjøres i Supabase)
+- `supabase/schema.sql` – tabeller, tilgangsregler og funksjoner, versjon 2 (kjøres i Supabase)
+- `supabase/v3.sql` – versjon 3: kamp på bordet, resultat-tipping og dynamisk odds (kjøres etter schema.sql)
 
 ## Oppsett
 
-1. Kjør `supabase/schema.sql` i Supabase-prosjektet.
+1. Kjør `supabase/schema.sql` og deretter `supabase/v3.sql` i Supabase-prosjektet.
 2. Fyll inn `url` og `key` (publiserbar nøkkel) i `config.js`.
 3. Slå på GitHub Pages for repoet (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).

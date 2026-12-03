@@ -140,7 +140,7 @@ begin
   if p_stake is null or p_stake < 1 then raise exception 'Skriv inn hvor mye du vil satse.'; end if;
   select balance into bal from fb_players where id = p_player and room = p_room for update;
   if not found then raise exception 'Fant ikke deltakeren. Skriv inn navnet ditt på nytt.'; end if;
-  if p_stake > bal then raise exception 'Du har bare % poeng.', bal; end if;
+  if p_stake > bal then raise exception 'Du har bare % Rambucks.', bal; end if;
   o := fb_live_odds(r);
   if o[p_team + 1] is null then raise exception 'Det laget kan ikke vinne lenger.'; end if;
   update fb_players set balance = balance - p_stake where id = p_player;

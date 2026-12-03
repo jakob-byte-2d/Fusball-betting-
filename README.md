@@ -1,8 +1,8 @@
-# Fussball-betting
+# Fusballbet
 
-En enkel betting-app for fussball (første til 10) med spillepenger.
+*sustainable betting* – en enkel betting-app for fussball (første til 10). Det spilles med Rambucks (R med to streker), ikke ekte penger.
 
-- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 poeng å satse for.
+- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for.
 - **Bookmakeren** åpner lenken med `#bookmaker` på slutten, velger en PIN første gang og har bookmaker-modusen på den mobilen etter det. Der settes lag og utgangsodds, og mål registreres.
 
 ## Slik justeres oddsen

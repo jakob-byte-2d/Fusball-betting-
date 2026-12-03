@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05326E">
-<title>Fussball-betting</title>
+<meta name="theme-color" content="#021a3a">
+<title>Fusballbet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE office game night in Rambøll's colours: calm, airy, corporate but fun
    IDEA a foosball table finished in the company palette: aluminium frame, deep blue playing field, cyan and dark-blue teams
@@ -22,7 +22,7 @@
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1040px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(16px,4vw,env(safe-area-inset-right)) 56px max(16px,4vw,env(safe-area-inset-left))}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(16px,4vw,env(safe-area-inset-right)) 56px max(16px,4vw,env(safe-area-inset-left))}
 .top{margin-bottom:18px;padding-left:14px;border-left:4px solid var(--cyan)}
 h1{font:800 clamp(32px,6vw,48px)/1.05 Figtree,sans-serif;letter-spacing:-.02em;margin:0}
 .sub{color:var(--mute);margin:4px 0 0}
@@ -129,16 +129,43 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .rk{font:800 18px Figtree,sans-serif;color:var(--accent)}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .d{color:var(--mute);font-size:14px;min-width:4.5em}
+.bar{position:sticky;top:0;z-index:10;background:#021a3a;color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.barin{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:8px max(16px,4vw,env(safe-area-inset-right)) 8px max(16px,4vw,env(safe-area-inset-left))}
+.logo{margin:0;display:flex;align-items:center;font:900 clamp(27px,6.5vw,36px)/1 Figtree,sans-serif;letter-spacing:-.045em;color:#fff;transform:skewX(-9deg);white-space:nowrap}
+.logo::before{content:"";flex:none;width:.62em;height:.62em;margin-right:.08em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0 12%,#00A0DC 13% 58%,#00618a);box-shadow:inset -.05em -.06em 0 rgba(0,0,0,.25)}
+.logo span{color:#00A0DC}
+.brand{display:grid;gap:3px}
+.slogan{margin:0 0 0 calc(clamp(27px,6.5vw,36px)*.7);font:600 13px/1 Figtree,sans-serif;letter-spacing:.03em;color:#9fd8f2;transform:skewX(-9deg);white-space:nowrap}
+.bal{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.chip{display:flex;align-items:baseline;gap:6px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;font-weight:800;font-size:17px;color:#fff}
+.chip small{font-weight:500;font-size:13px;color:#b9cde3;max-width:7em;overflow:hidden;text-overflow:ellipsis}
+.barbtn{background:#00A0DC;color:#021a3a;border:0;border-radius:999px;font-weight:800;min-height:40px;padding:6px 18px}
+.barbtn:hover:not(:disabled){background:#33b8ea}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-weight:600;color:var(--mute);font-size:14px}
+.live{font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 8px;border-radius:3px;background:#e0302b;color:#fff}
+.live.pre{background:var(--card);color:var(--ink)}
+.live.end{background:var(--ink);color:var(--bg)}
+.rb{position:relative;display:inline-block;line-height:1;margin-right:.08em;font-weight:800}
+.rb::before,.rb::after{content:"";position:absolute;top:.04em;bottom:.06em;width:.065em;background:currentColor;border-radius:1px}
+.rb::before{left:.30em}
+.rb::after{left:.46em}
+.amt{white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.bead.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}}
 @keyframes pop{from{transform:scale(1.9)}to{transform:scale(1)}}
 </style>
 </head>
 <body>
+<header class="bar">
+  <div class="barin">
+    <div class="brand">
+      <h1 class="logo" aria-label="Fusballbet">fusball<span>bet</span></h1>
+      <p class="slogan">sustainable betting</p>
+    </div>
+    <div class="bal" id="bal"></div>
+  </div>
+</header>
 <div class="wrap">
-  <header class="top">
-    <h1>Fussball-betting</h1>
-    <p class="sub">Første til 10 vinner. Bare spillepenger.</p>
-  </header>
+  <div class="mhead"><span class="live pre" id="live">FØR KAMP</span><span>Bordfotball · Første til 10 · Bare spillepenger</span></div>
 
   <section class="tbl" aria-label="Stilling og odds">
     <div class="rails"><div class="rail a" id="ra"></div><div class="rail b" id="rb"></div></div>
@@ -158,12 +185,12 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
       <div id="joinBox">
         <label for="newName">Hva heter du?</label>
         <div class="row"><input id="newName" autocomplete="off" maxlength="24" placeholder="Navn"><button id="join">Bli med</button></div>
-        <p class="hint">Du får 1&nbsp;000 poeng å spille for.</p>
+        <p class="hint">Du får <span class="amt"><span class="rb" aria-hidden="true">R</span>1&nbsp;000</span> Rambucks å spille for.</p>
       </div>
       <div id="meBox" class="me" hidden></div>
       <span class="lbl">Hvem vinner?</span>
       <div class="pick" id="pick"></div>
-      <label for="stake">Innsats (poeng)</label>
+      <label for="stake">Innsats (Rambucks)</label>
       <div class="row"><input id="stake" type="number" inputmode="numeric" min="1" step="1" value="100">
         <div class="quick" id="quick"><button data-v="50">50</button><button data-v="100">100</button><button data-v="250">250</button><button data-v="all">Alt</button></div></div>
       <p class="calc" id="calc"></p>
@@ -237,6 +264,9 @@ const fO=o=>o==null?'–':(+o).toFixed(2).replace('.',',');
 const fP=n=>Math.round(n).toLocaleString('nb-NO');
 const sgn=n=>(n>0?'+':n<0?'−':'')+fP(Math.abs(n));
 const pct=x=>Math.round(x*100)+' %';
+const RB='<span class="rb" aria-hidden="true">R</span>';
+const fR=n=>`<span class="amt">${RB}${fP(n)}</span>`;
+const sR=n=>(n>0?'+':n<0?'−':'')+fR(Math.abs(n));
 const num=v=>parseFloat(String(v).replace(',','.'));
 // Samme modell som fb_win_p / fb_live_odds i databasen
 const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
@@ -257,6 +287,7 @@ const payout=b=>Math.round(b.stake*b.odds);
 const shown=pl=>{const w=winner();return pl.balance+(w<0?0:B.filter(b=>b.player_id===pl.id&&b.team===w).reduce((s,b)=>s+payout(b),0))};
 const nameOf=id=>(P.find(p=>p.id===id)||{}).name||'?';
 const say=(t,el='msg')=>{$(el).textContent=t};
+const sayH=(t,el='msg')=>{$(el).innerHTML=t};
 const nice=e=>(e&&e.message)||'Noe gikk galt. Prøv igjen.';
 
 const reload=async()=>{
@@ -298,24 +329,24 @@ const betList=admin=>{
   if(!B.length)return'<p class="hint">Ingen bett i denne kampen ennå.</p>';
   const w=winner(),T=teams();
   return[...B].reverse().map(b=>{
-    const res=w<0?`<span class="tag">Kan gi ${fP(payout(b))}</span>`:b.team===w?`<span class="tag won">Vant ${fP(payout(b))}</span>`:'<span class="tag lost">Tapt</span>';
-    return`<div class="bet${b.player_id===me?' mine':''}"><div><b>${esc(nameOf(b.player_id))}</b>: ${fP(b.stake)} på <span class="dot ${b.team?'b':'a'}"></span>${esc(T[b.team])} til ${fO(b.odds)}<br><small>Lagt inn ved ${esc(b.at_score)}</small></div><div class="end">${res}${admin?`<button data-id="${b.id}" aria-label="Slett bettet og gi tilbake innsatsen">Slett</button>`:''}</div></div>`;
+    const res=w<0?`<span class="tag">Kan gi ${fR(payout(b))}</span>`:b.team===w?`<span class="tag won">Vant ${fR(payout(b))}</span>`:'<span class="tag lost">Tapt</span>';
+    return`<div class="bet${b.player_id===me?' mine':''}"><div><b>${esc(nameOf(b.player_id))}</b>: ${fR(b.stake)} på <span class="dot ${b.team?'b':'a'}"></span>${esc(T[b.team])} til ${fO(b.odds)}<br><small>Lagt inn ved ${esc(b.at_score)}</small></div><div class="end">${res}${admin?`<button data-id="${b.id}" aria-label="Slett bettet og gi tilbake innsatsen">Slett</button>`:''}</div></div>`;
   }).join('');
 };
 const renderPlay=()=>{
   const w=winner(),L=live(),T=teams(),mp=P.find(x=>x.id===me);
   $('joinBox').hidden=!!mp;$('meBox').hidden=!mp;
-  if(mp)$('meBox').innerHTML=`<div><small>Du spiller som</small><b>${esc(mp.name)}</b></div><span class="num">${fP(shown(mp))} p</span><button id="swap">Bytt</button>`;
+  if(mp)$('meBox').innerHTML=`<div><small>Du spiller som</small><b>${esc(mp.name)}</b></div><span class="num">${fR(shown(mp))}</span><button id="swap">Bytt</button>`;
   $('join').disabled=!R||busy;
   $('pick').innerHTML=[0,1].map(t=>`<button class="${t?'b':'a'}" data-t="${t}" aria-pressed="${pick===t}"${!R||w>=0||L[t].o==null?' disabled':''}><span>${esc(T[t])}</span><b>${fO(L[t].o)}</b></button>`).join('');
   const st=Math.floor(+$('stake').value)||0,o=pick==null?null:L[pick].o;
-  $('calc').textContent=o&&st>0?`Mulig utbetaling: ${fP(st*o)} poeng (gevinst ${fP(st*o-st)}).`:'Velg lag og innsats for å se mulig gevinst.';
+  $('calc').innerHTML=o&&st>0?`Mulig utbetaling: ${fR(st*o)} (gevinst ${fR(st*o-st)}).`:'Velg lag og innsats for å se mulig gevinst.';
   const closed=!R||w>=0||!R.open;
   $('place').disabled=closed||busy;
   $('place').textContent=!R?'Kobler til …':w>=0?'Kampen er over':!R.open?'Betting er stengt':busy?'Sender …':'Legg inn bett';
   $('betsP').innerHTML=betList(false);
   const r=[...P].sort((a,b)=>shown(b)-shown(a));
-  $('board').innerHTML=r.length?r.map((p,i)=>`<li><span class="rk">${i+1}</span><span>${esc(p.name)}${p.id===me?' (deg)':''}</span><span class="num">${fP(shown(p))}</span><span class="num d">${sgn(shown(p)-START)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
+  $('board').innerHTML=r.length?r.map((p,i)=>`<li><span class="rk">${i+1}</span><span>${esc(p.name)}${p.id===me?' (deg)':''}</span><span class="num">${fR(shown(p))}</span><span class="num d">${sgn(shown(p)-START)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
 };
 const renderModel=()=>{
   const a=num($('oA').value),b=num($('oB').value);
@@ -333,7 +364,7 @@ const renderBook=()=>{
   $('undo').disabled=!R.goals.length||busy;
   $('toggle').textContent=R.open?'Steng betting':'Åpne betting';$('toggle').disabled=w>=0||busy;
   const tot=B.reduce((a,b)=>a+b.stake,0),pay=[0,1].map(x=>B.filter(b=>b.team===x).reduce((a,b)=>a+payout(b),0));
-  $('bank').textContent=!B.length?'Ingen bett ennå.':w>=0?`Total innsats ${fP(tot)}. Banken endte på ${sgn(tot-pay[w])} poeng.`:`Total innsats ${fP(tot)}. Banken får ${sgn(tot-pay[0])} hvis ${T[0]} vinner og ${sgn(tot-pay[1])} hvis ${T[1]} vinner.`;
+  $('bank').innerHTML=!B.length?'Ingen bett ennå.':w>=0?`Total innsats ${fR(tot)}. Banken endte på ${sR(tot-pay[w])}.`:`Total innsats ${fR(tot)}. Banken får ${sR(tot-pay[0])} hvis ${esc(T[0])} vinner og ${sR(tot-pay[1])} hvis ${esc(T[1])} vinner.`;
   $('newMatch').textContent=armed==='new'?'Trykk igjen for å bekrefte':w>=0?'Ny kamp (betal ut gevinster)':'Avbryt kamp og gi tilbake innsatsene';
   const lock=R.goals.length>0;$('oA').disabled=$('oB').disabled=lock;
   syncInputs();renderModel();
@@ -344,15 +375,24 @@ const renderBook=()=>{
   $('link').textContent=url;
   if(!qrDone&&window.QRCode){new QRCode($('qr'),{text:url,width:320,height:320,colorDark:'#05326E',colorLight:'#ffffff'});qrDone=true}
 };
+const renderBar=()=>{
+  const mp=P.find(x=>x.id===me),w=winner(),n=R?R.goals.length:0,lv=$('live');
+  $('bal').innerHTML=mp?`<span class="chip"><small>${esc(mp.name)}</small>${fR(shown(mp))}</span>`:pin?'<span class="chip">Bookmaker</span>':'<button class="barbtn" id="barJoin">Bli med</button>';
+  if(!R){lv.className='live pre';lv.textContent='KOBLER TIL'}
+  else if(w>=0){lv.className='live end';lv.textContent='SLUTT'}
+  else if(n>0){lv.className='live';lv.textContent='LIVE'}
+  else{lv.className='live pre';lv.textContent='FØR KAMP'}
+};
 const render=()=>{
   const bk=isBook();
   if(!bk)tab='play';
   $('tabs').hidden=!bk;
   for(const k of['play','book']){$('t-'+k).setAttribute('aria-selected',tab===k);$('p-'+k).hidden=tab!==k}
-  renderTable();renderPlay();renderBook();
+  renderTable();renderPlay();renderBook();renderBar();
 };
 const arm=(k,fn)=>{clearTimeout(armT);if(armed===k){armed=null;fn()}else{armed=k;armT=setTimeout(()=>{armed=null;render()},3000)}render()};
 
+$('bal').onclick=e=>{if(e.target.closest('#barJoin')){tab='play';render();$('newName').focus();$('newName').scrollIntoView({block:'center',behavior:'smooth'})}};
 $('t-play').onclick=()=>{tab='play';render()};
 $('t-book').onclick=()=>{tab='book';render()};
 window.addEventListener('hashchange',()=>{if(location.hash==='#bookmaker')tab='book';render()});
@@ -367,7 +407,7 @@ $('place').onclick=()=>{
   if(pick==null)return say('Velg hvilket lag du tror vinner.');
   const st=Math.floor(+$('stake').value);if(!(st>0))return say('Skriv inn hvor mye du vil satse.');
   const t=pick,T=teams();
-  call('fb_bet',{p_room:ROOM,p_player:me,p_team:t,p_stake:st,p_rev:R.rev},'msg',o=>say(`Registrert: ${fP(st)} poeng på ${T[t]} til odds ${fO(o)}.`));
+  call('fb_bet',{p_room:ROOM,p_player:me,p_team:t,p_stake:st,p_rev:R.rev},'msg',o=>sayH(`Registrert: ${fR(st)} på ${esc(T[t])} til odds ${fO(o)}.`));
 };
 $('pinGo').onclick=()=>{const v=$('pinIn').value.trim();if(v.length<4)return say('PIN-en må ha minst 4 tegn.','pmsg');call('fb_claim',{p_room:ROOM,p_pin:v},'pmsg',okk=>{if(okk){pin=v;ls('fb_pin',v);$('pinIn').value='';say('','pmsg')}else say('Feil PIN.','pmsg')})};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinGo').click()};

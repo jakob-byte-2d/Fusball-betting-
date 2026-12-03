@@ -165,7 +165,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </header>
 <div class="wrap">
-  <div class="mhead"><span class="live pre" id="live">FØR KAMP</span><span>Bordfotball · Første til 10 · Bare spillepenger</span></div>
+  <div class="mhead"><span class="live pre" id="live">FØR KAMP</span></div>
 
   <section class="tbl" aria-label="Stilling og odds">
     <div class="rails"><div class="rail a" id="ra"></div><div class="rail b" id="rb"></div></div>
@@ -228,7 +228,6 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
           <label>Lag 2<input id="nB" autocomplete="off" maxlength="24"></label>
           <label>Odds<input id="oB" inputmode="decimal" autocomplete="off"></label>
         </div>
-        <p class="hint" id="model"></p>
         <button class="full" id="save">Lagre lag og odds</button>
         <p class="hint" id="lockHint"></p>
       </div>
@@ -317,7 +316,7 @@ const renderTable=()=>{
   const s=score(),w=winner(),L=live(),T=teams();
   ['a','b'].forEach((k,t)=>{
     $('r'+k).innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="bead${i<s[t]?' on':''}${t===lastGoal&&i===s[t]-1?' pop':''}"></i>`).join('');
-    $('h'+k).innerHTML=`<div class="nm"><span>${esc(T[t])}</span></div><div class="sc">${s[t]}</div>`+(!R?'':w<0?`<div class="od"><b>${fO(L[t].o)}</b><span>${pct(L[t].x)} sjanse</span></div>`:`<div class="od"><b>${w===t?'Vinner':'Tapte'}</b></div>`);
+    $('h'+k).innerHTML=`<div class="nm"><span>${esc(T[t])}</span></div><div class="sc">${s[t]}</div>`+(!R?'':w<0?`<div class="od"><b>${fO(L[t].o)}</b></div>`:`<div class="od"><b>${w===t?'Vinner':'Tapte'}</b></div>`);
   });
   const st=$('state');
   if(err){st.className='state err';st.textContent=err}
@@ -348,12 +347,6 @@ const renderPlay=()=>{
   const r=[...P].sort((a,b)=>shown(b)-shown(a));
   $('board').innerHTML=r.length?r.map((p,i)=>`<li><span class="rk">${i+1}</span><span>${esc(p.name)}${p.id===me?' (deg)':''}</span><span class="num">${fR(shown(p))}</span><span class="num d">${sgn(shown(p)-START)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
 };
-const renderModel=()=>{
-  const a=num($('oA').value),b=num($('oB').value);
-  if(!(a>1&&b>1&&a<100&&b<100)){$('model').textContent='Skriv inn odds over 1,00 for begge lagene.';return}
-  const{t,p,m}=modelOf(a,b);
-  $('model').textContent=`${$('nA').value.trim()||'Lag 1'} får ${pct(t)} vinnersjanse ved 0–0. Det tilsvarer at laget vinner ${pct(p)} av enkeltmålene. Margin: ${pct(m)}.`;
-};
 const syncInputs=()=>{if(!R||dirty)return;$('nA').value=R.team_a;$('nB').value=R.team_b;$('oA').value=fO(R.odds_a);$('oB').value=fO(R.odds_b)};
 const renderBook=()=>{
   $('lockBox').hidden=!!pin;$('adminBox').hidden=!pin;
@@ -367,7 +360,7 @@ const renderBook=()=>{
   $('bank').innerHTML=!B.length?'Ingen bett ennå.':w>=0?`Total innsats ${fR(tot)}. Banken endte på ${sR(tot-pay[w])}.`:`Total innsats ${fR(tot)}. Banken får ${sR(tot-pay[0])} hvis ${esc(T[0])} vinner og ${sR(tot-pay[1])} hvis ${esc(T[1])} vinner.`;
   $('newMatch').textContent=armed==='new'?'Trykk igjen for å bekrefte':w>=0?'Ny kamp (betal ut gevinster)':'Avbryt kamp og gi tilbake innsatsene';
   const lock=R.goals.length>0;$('oA').disabled=$('oB').disabled=lock;
-  syncInputs();renderModel();
+  syncInputs();
   $('lockHint').textContent=lock?'Oddsen er låst mens kampen pågår. Lagnavnene kan fortsatt endres.':'Oddsen kan endres fram til første mål.';
   $('reset').textContent=armed==='reset'?'Trykk igjen for å slette alle deltakere og bett':'Nullstill alt';
   $('betsB').innerHTML=betList(true);
@@ -419,7 +412,7 @@ $('toggle').onclick=()=>adm('fb_set_open',{p_open:!R.open});
 $('newMatch').onclick=()=>arm('new',()=>{pick=null;adm('fb_new_match')});
 $('reset').onclick=()=>arm('reset',()=>adm('fb_reset'));
 $('betsB').onclick=e=>{const b=e.target.closest('[data-id]');if(b)adm('fb_delete_bet',{p_bet:+b.dataset.id})};
-['nA','nB','oA','oB'].forEach(id=>{$(id).oninput=()=>{dirty=true;renderModel()}});
+['nA','nB','oA','oB'].forEach(id=>{$(id).oninput=()=>{dirty=true}});
 $('save').onclick=()=>{const a=num($('oA').value),b=num($('oB').value);if(!(a>1&&b>1&&a<100&&b<100))return say('Oddsen må være mellom 1,01 og 99.','bmsg');call('fb_setup',{p_room:ROOM,p_pin:pin,p_team_a:$('nA').value,p_team_b:$('nB').value,p_odds_a:a,p_odds_b:b},'bmsg',()=>{dirty=false;say('Lagret.','bmsg')})};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').textContent);say('Lenken er kopiert.','bmsg')}catch(e){say('Kunne ikke kopiere. Hold fingeren på lenken for å kopiere den.','bmsg')}};
 $('logout').onclick=()=>{pin='';ls('fb_pin',null);if(location.hash==='#bookmaker')history.replaceState(null,'',location.pathname);tab='play';render()};

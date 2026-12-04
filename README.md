@@ -14,6 +14,8 @@ Det spilles én kamp om gangen («På bordet nå»), men det kan satses på nest
 
 ## Slik justeres oddsen
 
+Modellen regner med at dagsformen varierer: den tar et snitt over flere mulige styrkeforhold rundt utgangsoddsen, og lærer av stillingen underveis. Vinner-oddsen ved 0–0 er den bookmakeren setter, mens store sifre (f.eks. 10–1) får mer realistisk odds. Resultat-odds har tak på 100.
+
 Fra utgangsoddsen regner appen ut hvor stor sjanse hvert lag har til å vinne et enkelt mål. Etter hvert mål regner den ut den eksakte sjansen for å nå 10 først fra stillingen, og legger på samme margin som utgangsoddsen hadde. Oddsen låses når et bett legges inn, og serveren regner den ut på nytt, så ingen kan satse på gammel odds.
 
 ## Filer
@@ -23,9 +25,10 @@ Fra utgangsoddsen regner appen ut hvor stor sjanse hvert lag har til å vinne et
 - `supabase/schema.sql` – tabeller, tilgangsregler og funksjoner, versjon 2 (kjøres i Supabase)
 - `supabase/v3.sql` – versjon 3: kamp på bordet, resultat-tipping og dynamisk odds (kjøres etter schema.sql)
 - `supabase/v4.sql` – versjon 4: forsinkelse på live-bett (kjøres etter v3.sql)
+- `supabase/v5.sql` – versjon 5: usikkerhet om lagstyrken og tak 100 på resultat-odds (kjøres etter v4.sql)
 
 ## Oppsett
 
-1. Kjør `supabase/schema.sql`, `supabase/v3.sql` og `supabase/v4.sql` i den rekkefølgen i Supabase-prosjektet.
+1. Kjør `supabase/schema.sql`, `supabase/v3.sql`, `supabase/v4.sql` og `supabase/v5.sql` i den rekkefølgen i Supabase-prosjektet.
 2. Fyll inn `url` og `key` (publiserbar nøkkel) i `config.js`.
 3. Slå på GitHub Pages for repoet (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).

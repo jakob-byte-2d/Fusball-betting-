@@ -412,17 +412,24 @@ const fR=n=>`<span class="amt">${RB}${fP(n)}</span>`;
 const sR=n=>(n>0?'+':n<0?'−':'')+fR(Math.abs(n));
 const num=v=>parseFloat(String(v).replace(',','.'));
 
-// ---------- Oddsmodellen: må være lik fb_odds_all i databasen ----------
+// ---------- Oddsmodellen: må være lik fb_odds_all i databasen (v5) ----------
+// Snitt over sju mulige styrkeforhold rundt utgangsoddsen (dagsform), vektet etter stillingen.
 const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 const winP=(a,b,p)=>{const na=GOAL-a,nb=GOAL-b;if(na<=0)return 1;if(nb<=0)return 0;let s=0;for(let k=0;k<nb;k++)s+=C(na-1+k,k)*p**na*(1-p)**k;return s};
-const solveP=t=>{let lo=.001,hi=.999;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(winP(0,0,m)<t)lo=m;else hi=m}return(lo+hi)/2};
 const score=m=>[0,1].map(t=>m.goals.filter(g=>g===t).length);
 const roundO=(q,mg,cap)=>q==null||q<1e-9?null:Math.min(cap,Math.max(1.01,Math.round(100/(q*(1+mg)))/100));
-const comb=(n0,j)=>{let c=1;for(let t=1;t<=j;t++)c=c*(n0-1+t)/t;return c};
 const sumSt=a=>a.reduce((s,b)=>s+b.stake,0);
+const GHZ=[-2.651961356835233,-1.673551628767471,-0.8162878828589647,0,0.8162878828589647,1.673551628767471,2.651961356835233];
+const GHW=[0.0009717812450995192,0.05451558281912703,0.4256072526101278,0.8102646175568073,0.4256072526101278,0.05451558281912703,0.0009717812450995192];
+const K2=Math.sqrt(2)*0.5,RP=Math.sqrt(Math.PI);
 const oddsAll=(m,bets)=>{
-  const ia=1/m.odds_a,ib=1/m.odds_b,tot=ia+ib,mg=Math.max(0,tot-1),p=solveP(ia/tot),s=score(m),na=GOAL-s[0],nb=GOAL-s[1];
-  const pa=winP(s[0],s[1],p);let qa=pa;
+  const ia=1/m.odds_a,ib=1/m.odds_b,tot=ia+ib,mg=Math.max(0,tot-1),t0=ia/tot,s=score(m),na=GOAL-s[0],nb=GOAL-s[1];
+  let lo=-8,hi=8;
+  for(let it=0;it<50;it++){const cc=(lo+hi)/2;let acc=0;for(let i=0;i<7;i++)acc+=GHW[i]/RP*winP(0,0,1/(1+Math.exp(-(cc+K2*GHZ[i]))));if(acc<t0)lo=cc;else hi=cc}
+  const cc=(lo+hi)/2,pp=GHZ.map(z=>1/(1+Math.exp(-(cc+K2*z))));
+  let pw=pp.map((p,i)=>GHW[i]*p**s[0]*(1-p)**s[1]);const ws=pw.reduce((a,b)=>a+b,0);pw=pw.map(x=>x/ws);
+  let pa=0;for(let i=0;i<7;i++)pa+=pw[i]*winP(s[0],s[1],pp[i]);
+  let qa=pa;
   const bs=bets.filter(b=>b.match_id===m.id),wb=bs.filter(b=>b.market==='winner'),sbt=bs.filter(b=>b.market==='score');
   if(m.dynamic&&pa>1e-9&&pa<1-1e-9){
     const sa=sumSt(wb.filter(b=>b.team===0)),sb=sumSt(wb.filter(b=>b.team===1)),n=new Set(wb.map(b=>b.player_id)).size;
@@ -432,8 +439,8 @@ const oddsAll=(m,bets)=>{
   const q=new Array(20).fill(0);
   if(s[0]<GOAL&&s[1]<GOAL){
     for(let k=0;k<10;k++){
-      if(k>=s[1]){const j=k-s[1];q[k]=comb(na,j)*p**na*(1-p)**j}
-      if(k>=s[0]){const j=k-s[0];q[10+k]=comb(nb,j)*(1-p)**nb*p**j}
+      if(k>=s[1]){const j=k-s[1];let c=1;for(let t=1;t<=j;t++)c=c*(na-1+t)/t;for(let i=0;i<7;i++)q[k]+=pw[i]*c*pp[i]**na*(1-pp[i])**j}
+      if(k>=s[0]){const j=k-s[0];let c=1;for(let t=1;t<=j;t++)c=c*(nb-1+t)/t;for(let i=0;i<7;i++)q[10+k]+=pw[i]*c*(1-pp[i])**nb*pp[i]**j}
     }
     if(pa>1e-9&&pa<1-1e-9){for(let i=0;i<10;i++)q[i]*=qa/pa;for(let i=10;i<20;i++)q[i]*=(1-qa)/(1-pa)}
     if(m.dynamic){
@@ -442,7 +449,7 @@ const oddsAll=(m,bets)=>{
       for(const i in per)q[i]*=Math.min(2,1+lam*per[i]/(tr+300));
     }
   }
-  return{win:[roundO(qa,mg,99),roundO(1-qa,mg,99)],res:q.map(x=>roundO(x,mg,200))};
+  return{win:[roundO(qa,mg,99),roundO(1-qa,mg,99)],res:q.map(x=>roundO(x,mg,100))};
 };
 
 // ---------- Tilstand ----------

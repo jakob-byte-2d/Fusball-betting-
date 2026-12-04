@@ -6,6 +6,7 @@ Det spilles én kamp om gangen («På bordet nå»), men det kan satses på nest
 
 - **Vinner** og **Resultat** (eksakt sluttresultat, f.eks. 10–8). Første til 10 vinner.
 - **Dynamisk odds:** pengefordelingen flytter oddsen moderat (mer jo flere som har satset), og populære resultater får lavere odds (maks halvering). Kan slås av per kamp.
+- **Forsinkelse på live-bett:** bett på kampen som er på bordet bekreftes etter 5 sekunder (kan endres i bookmaker-modus). Registreres et mål før det, annulleres bettet og innsatsen er tilbake.
 - **Storskjerm:** åpne lenken med `#skjerm` på en laptop. Viser kampen på bordet, siste bett, stilling og QR-kode, med popup ved nye bett og «MÅL!» med lyd.
 
 - **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for i hver kamp.
@@ -21,9 +22,10 @@ Fra utgangsoddsen regner appen ut hvor stor sjanse hvert lag har til å vinne et
 - `config.js` – Supabase-adresse og publiserbar nøkkel
 - `supabase/schema.sql` – tabeller, tilgangsregler og funksjoner, versjon 2 (kjøres i Supabase)
 - `supabase/v3.sql` – versjon 3: kamp på bordet, resultat-tipping og dynamisk odds (kjøres etter schema.sql)
+- `supabase/v4.sql` – versjon 4: forsinkelse på live-bett (kjøres etter v3.sql)
 
 ## Oppsett
 
-1. Kjør `supabase/schema.sql` og deretter `supabase/v3.sql` i Supabase-prosjektet.
+1. Kjør `supabase/schema.sql`, `supabase/v3.sql` og `supabase/v4.sql` i den rekkefølgen i Supabase-prosjektet.
 2. Fyll inn `url` og `key` (publiserbar nøkkel) i `config.js`.
 3. Slå på GitHub Pages for repoet (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).

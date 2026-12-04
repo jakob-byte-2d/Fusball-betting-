@@ -120,6 +120,10 @@ button.rbtn[aria-pressed=true]{border:2px solid var(--cyan);background:color-mix
 .ctl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ctl3 button,.ctl2 button{font-size:15px;padding:8px 6px}
 .armed{color:var(--danger)!important;border-color:var(--danger)!important}
+.dsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dsel button{padding:8px 0;font-size:15px}
+.dsel button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.dsel button[aria-pressed=true]{background:#00A0DC;color:#021a3a;border-color:#00A0DC}}
 main{margin-top:16px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
 .colst{display:grid;gap:16px}
@@ -334,6 +338,11 @@ body.tvmode>.bar,body.tvmode>.wrap,body.tvmode>.toast{display:none!important}
         <div class="btns"><button class="go" id="save">Opprett kamp</button><button id="cancelEdit" hidden>Avbryt</button></div>
       </div>
       <div class="card">
+        <h2>Forsinkelse på live-bett</h2>
+        <div class="dsel" id="delaySel"></div>
+        <p class="hint" id="delayHint"></p>
+      </div>
+      <div class="card">
         <h2>Inviter deltakere</h2>
         <div class="share">
           <div class="qr" id="qr" aria-label="QR-kode til appen"></div>
@@ -428,7 +437,7 @@ const oddsAll=(m,bets)=>{
 };
 
 // ---------- Tilstand ----------
-let sb=null,Rm=null,M=[],P=[],B=[],O={},err='',loaded=false,busy=false,armed=null,armT,editing=null,qrDone=false,tvQrDone=false,toastT,moveT;
+let sb=null,Rm=null,M=[],P=[],B=[],BA=[],O={},err='',loaded=false,busy=false,armed=null,armT,editing=null,qrDone=false,tvQrDone=false,toastT,moveT;
 let me=+ls('fb_me')||null,pin=ls('fb_pin')||'',pick=null,sel=null,mk='winner',seenBets=null;
 let tab=location.hash==='#bookmaker'?'book':'play';
 const prevLen={},pop={},lastOdds={},lastGoals={},moves={};
@@ -440,12 +449,16 @@ const matchOf=id=>M.find(x=>x.id===id);
 const teamsOf=m=>[m.team_a,m.team_b];
 const curId=()=>Rm&&Rm.current_match;
 const payout=b=>Math.round(b.stake*b.odds);
-const betsOf=(pid,mid)=>B.filter(b=>b.player_id===pid&&b.match_id===mid);
+const betsOf=(pid,mid)=>BA.filter(b=>b.player_id===pid&&b.match_id===mid);
 const left=(pid,mid)=>BUDGET-sumSt(betsOf(pid,mid));
 const betWins=(b,m)=>{const w=winner(m);if(w<0)return null;const s=score(m);return b.team===w&&(b.market==='winner'||b.loser_goals===s[1-w])};
 // Resultat i en ferdig kamp: gevinst minus innsats (budsjettet følger ikke med videre)
 const result=(pid,m)=>{if(winner(m)<0)return null;const bs=betsOf(pid,m.id);if(!bs.length)return null;return bs.reduce((s,b)=>s+(betWins(b,m)?payout(b):0)-b.stake,0)};
-const tippers=(mid,t)=>new Set(B.filter(b=>b.match_id===mid&&b.team===t).map(b=>b.player_id)).size;
+const tippers=(mid,t)=>new Set(BA.filter(b=>b.match_id===mid&&b.team===t).map(b=>b.player_id)).size;
+// Bett på kampen som er på bordet venter delay_s sekunder; et mål i den tiden annullerer dem (void).
+const ts=s=>Date.parse(String(s).replace(/(\.\d{3})\d+/,'$1'));
+const isPending=b=>!b.void&&b.delay_s>0&&Date.now()<ts(b.created_at)+b.delay_s*1000;
+const delayOf=()=>Rm&&Rm.bet_delay||0;
 const scoreLabel=(t,k)=>t===0?`10–${k}`:`${k}–10`;
 const betLabel=(b,m)=>b.market==='score'?`${scoreLabel(b.team,b.loser_goals)} (${esc(teamsOf(m)[b.team])} vinner)`:esc(teamsOf(m)[b.team]);
 const nameOf=id=>(P.find(p=>p.id===id)||{}).name||'?';
@@ -461,7 +474,7 @@ const mv=key=>{const x=moves[key];return x&&x.until>Date.now()?`<span class="mv 
 const computeOdds=()=>{
   O={};let any=false;const now=Date.now();
   for(const m of M){
-    const o=O[m.id]=oddsAll(m,B),sameGoals=lastGoals[m.id]===m.goals.length;
+    const o=O[m.id]=oddsAll(m,BA),sameGoals=lastGoals[m.id]===m.goals.length;
     const keys=[[`${m.id}:w:0`,o.win[0]],[`${m.id}:w:1`,o.win[1]],...o.res.map((v,i)=>[`${m.id}:s:${i<10?0:1}:${i%10}`,v])];
     for(const[k,v]of keys){const old=lastOdds[k];if(sameGoals&&old!=null&&v!=null&&old!==v){moves[k]={dir:v>old?'up':'down',until:now+10000};any=true}lastOdds[k]=v}
     lastGoals[m.id]=m.goals.length;
@@ -474,18 +487,18 @@ const startEdit=m=>{editing=m.id;$('fT').value=m.title;$('nA').value=m.team_a;$(
 
 const reload=async()=>{
   const[r,m]=await Promise.all([
-    sb.from('fb_rooms').select('current_match').eq('id',ROOM).maybeSingle(),
+    sb.from('fb_rooms').select('current_match,bet_delay').eq('id',ROOM).maybeSingle(),
     sb.from('fb_matches').select('id,title,team_a,team_b,odds_a,odds_b,goals,open,rev,dynamic').eq('room',ROOM).eq('settled',false).order('id')]);
   if(r.error)throw r.error;if(m.error)throw m.error;
   const nm=m.data.map(x=>({...x,goals:x.goals||[],odds_a:+x.odds_a,odds_b:+x.odds_b}));
   const ids=nm.map(x=>x.id);
   const[p,b]=await Promise.all([
     sb.from('fb_players').select('id,name').eq('room',ROOM).order('id'),
-    ids.length?sb.from('fb_bets').select('id,player_id,match_id,market,team,loser_goals,stake,odds,at_score').in('match_id',ids).order('id'):Promise.resolve({data:[],error:null})]);
+    ids.length?sb.from('fb_bets').select('id,player_id,match_id,market,team,loser_goals,stake,odds,at_score,void,delay_s,created_at').in('match_id',ids).order('id'):Promise.resolve({data:[],error:null})]);
   if(p.error)throw p.error;if(b.error)throw b.error;
   const prevCur=Rm?Rm.current_match:undefined,goalsEv=[];
   for(const x of nm){const pl=prevLen[x.id];if(pl!=null&&x.goals.length>pl){pop[x.id]=x.goals[x.goals.length-1];goalsEv.push(x)}prevLen[x.id]=x.goals.length}
-  Rm=r.data||{current_match:null};M=nm;P=p.data;B=b.data.map(x=>({...x,odds:+x.odds}));
+  Rm=r.data||{current_match:null,bet_delay:0};M=nm;P=p.data;B=b.data.map(x=>({...x,odds:+x.odds}));BA=B.filter(x=>!x.void);
   const newBets=seenBets?B.filter(x=>!seenBets.has(x.id)):[];
   seenBets=new Set(B.map(x=>x.id));
   if(prevCur!==undefined&&Rm.current_match&&Rm.current_match!==prevCur)sel=Rm.current_match;
@@ -495,8 +508,14 @@ const reload=async()=>{
   if(pick){const pm=matchOf(pick.m);if(!pm||winner(pm)>=0||oddOf(pick.m,pick.market,pick.t,pick.k)==null)pick=null}
   if(editing&&!matchOf(editing))stopEdit();
   err='';loaded=true;
-  if(isTv()){const tm=tvMatchId();for(const x of goalsEv)if(x.id===tm)showGoal(x);for(const bt of newBets)queueBet(bt)}
+  if(isTv()){const tm=tvMatchId();for(const x of goalsEv)if(x.id===tm)showGoal(x);toAnnounce.push(...newBets);announce()}
+  schedulePending();
 };
+// Storskjermen viser et bett først når det er bekreftet.
+const toAnnounce=[];
+const announce=()=>{if(!isTv())return;const keep=[];for(const x of toAnnounce){const b=B.find(y=>y.id===x.id);if(!b||b.void)continue;if(isPending(b))keep.push(b);else queueBet(b)}toAnnounce.length=0;toAnnounce.push(...keep)};
+let pendT;
+const schedulePending=()=>{clearTimeout(pendT);const t=B.filter(isPending).map(b=>ts(b.created_at)+b.delay_s*1000-Date.now());if(t.length)pendT=setTimeout(()=>{announce();render();schedulePending()},Math.max(200,Math.min(...t)+700))};
 const refresh=async()=>{if(!sb)return;try{await reload()}catch(e){err=nice(e)}render()};
 let rt;const soon=()=>{clearTimeout(rt);rt=setTimeout(refresh,120)};
 const call=async(fn,args,ok)=>{
@@ -532,7 +551,7 @@ const gridHtml=(m,interactive)=>{
   return`<div class="rgrid">${col(0)}${col(1)}</div>`;
 };
 const admCtl=m=>{
-  const w=winner(m),T=teamsOf(m),bs=B.filter(b=>b.match_id===m.id),tot=sumSt(bs),np=new Set(bs.map(b=>b.player_id)).size,isCur=m.id===curId(),ak='del'+m.id,dis=busy?' disabled':'';
+  const w=winner(m),T=teamsOf(m),bs=BA.filter(b=>b.match_id===m.id),tot=sumSt(bs),np=new Set(bs.map(b=>b.player_id)).size,isCur=m.id===curId(),ak='del'+m.id,dis=busy?' disabled':'';
   const bank=w>=0?tot-bs.reduce((s,b)=>s+(betWins(b,m)?payout(b):0),0):null;
   const info=(!bs.length?'Ingen bett ennå.':`Innsats ${fR(tot)} fordelt på ${bs.length} bett fra ${np} ${np===1?'person':'personer'}.`)+(bank!=null&&bs.length?` Banken endte på ${sR(bank)}.`:'');
   return`<div class="adm">`+
@@ -551,6 +570,7 @@ const renderMatch=()=>{
   if(!m){el.innerHTML=`<p class="empty">${admin?'Ingen kamper ennå. Opprett den første under.':'Ingen kamper er klare ennå. Bookmakeren legger dem inn snart.'}</p>`;return}
   const s=score(m),w=winner(m),T=teamsOf(m);
   let st=w>=0?`${esc(T[w])} vant ${s[w]}–${s[1-w]}.`:m.open?'Betting er åpen. Oddsen oppdateres etter hvert mål og etter hvordan folk satser.':'Betting er stengt akkurat nå.';
+  if(w<0&&m.open&&m.id===curId()&&delayOf())st+=` Bett bekreftes etter ${delayOf()} sekunder.`;
   if(!admin&&me){const r=result(me,m);st+=w>=0?(r==null?'':` Ditt resultat: <b>${sR(r)}</b>.`):` Du har <b>${fR(left(me,m.id))}</b> igjen i denne kampen.`}
   el.innerHTML=`<article class="match" data-m="${m.id}"><div class="mtop"><h2 class="mt">${esc(m.title)}</h2>${badgeOf(m)}</div>`+
     `<div class="tbl">${tableHtml(m,!admin)}</div>`+
@@ -563,7 +583,7 @@ const betList=(admin,m)=>{
   if(!bs.length)return'<p class="hint">Ingen bett i denne kampen ennå.</p>';
   return[...bs].reverse().map(b=>{
     const w=winner(m),win=betWins(b,m);
-    const res=w<0?`<span class="tag">Kan gi ${fR(payout(b))}</span>`:win?`<span class="tag won">Vant ${fR(payout(b))}</span>`:'<span class="tag lost">Tapt</span>';
+    const res=b.void?'<span class="tag lost">Annullert (mål)</span>':isPending(b)?'<span class="tag">Venter …</span>':w<0?`<span class="tag">Kan gi ${fR(payout(b))}</span>`:win?`<span class="tag won">Vant ${fR(payout(b))}</span>`:'<span class="tag lost">Tapt</span>';
     return`<div class="bet${b.player_id===me?' mine':''}"><div><b>${esc(nameOf(b.player_id))}</b>: ${fR(b.stake)} på ${b.market==='winner'?`<span class="dot ${b.team?'b':'a'}"></span>`:''}${betLabel(b,m)} til ${fO(b.odds)}<br><small>${b.market==='score'?'Resultat':'Vinner'} · lagt inn ved ${esc(b.at_score)}</small></div><div class="end">${res}${admin?`<button data-id="${b.id}" aria-label="Slett bettet">Slett</button>`:''}</div></div>`;
   }).join('');
 };
@@ -605,6 +625,9 @@ const renderBook=()=>{
   $('lockHint').textContent=lock?'Oddsen er låst fordi kampen har startet. Navnene kan endres.':'Oddsen kan endres fram til første mål.';
   $('reset').textContent=armed==='reset'?'Trykk igjen for å slette alle kamper, deltakere og bett':'Nullstill alt';
   $('reset').classList.toggle('armed',armed==='reset');
+  const d=delayOf();
+  $('delaySel').innerHTML=[0,3,5,8,10,15].map(s=>`<button data-d="${s}" aria-pressed="${d===s}"${busy?' disabled':''}>${s} s</button>`).join('');
+  $('delayHint').textContent=d?`Bett på kampen som er på bordet bekreftes etter ${d} sekunder. Registrerer du et mål før det, blir bettet annullert og innsatsen er tilbake.`:'Av. Bett på kampen som er på bordet bekreftes med en gang.';
   $('betsBTitle').textContent=m?`Bett i ${m.title}`:'Bett';
   $('betsB').innerHTML=betList(true,m);
   const url=location.origin+location.pathname;
@@ -636,7 +659,7 @@ const renderTV=()=>{
     const o=O[m.id],top=o.res.map((v,i)=>({v,t:i<10?0:1,k:i%10})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v).slice(0,6);
     $('tvRes').innerHTML=`<h3 class="tvh">Mest sannsynlige resultater</h3><div class="tvchips">${top.map(x=>`<div class="tvchip"><span>${scoreLabel(x.t,x.k)}</span><b>${fO(x.v)}${mv(`${m.id}:s:${x.t}:${x.k}`)}</b></div>`).join('')}</div>`;
   }
-  const bs=B.filter(b=>b.match_id===m.id).slice(-10).reverse();
+  const bs=BA.filter(b=>b.match_id===m.id&&!isPending(b)).slice(-10).reverse();
   $('tvFeed').innerHTML=bs.length?bs.map(b=>`<li><b>${esc(nameOf(b.player_id))}</b> ${fR(b.stake)} på ${b.market==='score'?scoreLabel(b.team,b.loser_goals):esc(T[b.team])} <small>· ${fO(b.odds)}</small></li>`).join(''):'<li>Ingen bett i denne kampen ennå.</li>';
   let title,rows;
   if(w>=0){title='Resultat i kampen';rows=P.map(p=>({n:p.name,v:result(p.id,m)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).map(x=>[x.n,sR(x.v)])}
@@ -734,7 +757,12 @@ $('place').onclick=()=>{
   const lf=left(me,m.id);if(st>lf)return say(`Du har bare ${fR(lf)} igjen i denne kampen.`,true);
   const pk=pick,seen=oddOf(pk.m,pk.market,pk.t,pk.k),T=teamsOf(m);
   const what=pk.market==='winner'?esc(T[pk.t]):scoreLabel(pk.t,pk.k);
-  call('fb_bet',{p_room:ROOM,p_player:me,p_match:m.id,p_market:pk.market,p_team:pk.t,p_k:pk.k,p_stake:st,p_rev:m.rev,p_seen:seen},o=>{pick=null;say(`Registrert: ${fR(st)} på ${what} til odds ${fO(o)}.`,true)});
+  call('fb_place_bet',{p_room:ROOM,p_player:me,p_match:m.id,p_market:pk.market,p_team:pk.t,p_k:pk.k,p_stake:st,p_rev:m.rev,p_seen:seen},r=>{
+    pick=null;const o=+r.odds,d=+r.delay,id=+r.id,txt=`${fR(st)} på ${what} til odds ${fO(o)}`;
+    if(!d){say(`Registrert: ${txt}.`,true);return}
+    say(`Bettet bekreftes om ${d} sekunder: ${txt}.`,true);
+    setTimeout(async()=>{await refresh();const b=B.find(x=>x.id===id);if(b&&b.void)say('Bettet ble annullert fordi det falt et mål. Innsatsen er tilbake.');else if(b)say(`Bekreftet: ${txt}.`,true)},d*1000+900);
+  });
 };
 $('pinGo').onclick=()=>{const v=$('pinIn').value.trim();if(v.length<4)return say('PIN-en må ha minst 4 tegn.');call('fb_claim',{p_room:ROOM,p_pin:v},ok=>{if(ok){pin=v;ls('fb_pin',v);$('pinIn').value=''}else say('Feil PIN.')})};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinGo').click()};
@@ -745,6 +773,7 @@ $('save').onclick=()=>{
   call('fb_match_save',{p_room:ROOM,p_pin:pin,p_match:was||null,p_title:$('fT').value,p_team_a:$('nA').value,p_team_b:$('nB').value,p_odds_a:a,p_odds_b:b},id=>{stopEdit();if(!was)sel=+id;say(was?'Kampen er lagret.':'Kampen er opprettet. Deltakerne kan satse på den nå.')});
 };
 $('cancelEdit').onclick=()=>{stopEdit();render()};
+$('delaySel').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)adm('fb_set_delay',{p_secs:+b.dataset.d})};
 $('betsB').onclick=e=>{const b=e.target.closest('[data-id]');if(b)adm('fb_delete_bet',{p_bet:+b.dataset.id})};
 $('reset').onclick=()=>arm('reset',()=>{pick=null;stopEdit();adm('fb_reset')});
 const copy=async(text,ok)=>{try{await navigator.clipboard.writeText(text);say(ok)}catch(e){say('Kunne ikke kopiere. Hold fingeren på lenken for å kopiere den.')}};

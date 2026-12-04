@@ -369,7 +369,7 @@ body.tvmode>.bar,body.tvmode>.wrap,body.tvmode>.toast{display:none!important}
       </div>
       <div class="card">
         <h2>Deltakere</h2><div id="playersB"></div>
-        <p class="hint">Hver deltaker er låst til mobilen der hen meldte seg på. Har noen fått ny mobil eller tømt nettleseren, kan du frigjøre navnet. Da kan personen melde seg på igjen med samme navn og beholder bettene sine.</p>
+        <p class="hint">Hver deltaker er låst til mobilen der hen meldte seg på. Har noen fått ny mobil eller tømt nettleseren, kan du frigjøre navnet. Da kan personen melde seg på igjen med samme navn og beholder bettene sine. «Slett» fjerner deltakeren og alle bettene til vedkommende.</p>
       </div>
     </div>
   </section>
@@ -680,7 +680,7 @@ const renderBook=()=>{
   const d=delayOf();
   $('delaySel').innerHTML=[0,3,5,8,10,15].map(s=>`<button data-d="${s}" aria-pressed="${d===s}"${busy?' disabled':''}>${s} s</button>`).join('');
   $('delayHint').textContent=d?`Bett på kampen som er på bordet bekreftes etter ${d} sekunder. Registrerer du et mål før det, blir bettet annullert og innsatsen er tilbake.`:'Av. Bett på kampen som er på bordet bekreftes med en gang.';
-  $('playersB').innerHTML=P.length?P.map(p=>{const n=BA.filter(b=>b.player_id===p.id).length,ak='rel'+p.id;return`<div class="bet"><div><b>${esc(p.name)}</b><br><small>${n} ${n===1?'bett':'bett'}</small></div><div class="end"><button data-rel="${p.id}" class="${armed===ak?'armed':''}"${busy?' disabled':''}>${armed===ak?'Bekreft':'Frigjør'}</button></div></div>`}).join(''):'<p class="hint">Ingen deltakere ennå.</p>';
+  $('playersB').innerHTML=P.length?P.map(p=>{const n=BA.filter(b=>b.player_id===p.id).length,ak='rel'+p.id;return`<div class="bet"><div><b>${esc(p.name)}</b><br><small>${n} ${n===1?'bett':'bett'}</small></div><div class="end"><button data-rel="${p.id}" class="${armed===ak?'armed':''}"${busy?' disabled':''}>${armed===ak?'Bekreft':'Frigjør'}</button><button data-delp="${p.id}" class="danger${armed==='delp'+p.id?' armed':''}"${busy?' disabled':''}>${armed==='delp'+p.id?'Bekreft sletting':'Slett'}</button></div></div>`}).join(''):'<p class="hint">Ingen deltakere ennå.</p>';
   $('betsBTitle').textContent=m?`Bett i ${m.title}`:'Bett';
   $('betsB').innerHTML=betList(true,m);
   const url=location.origin+location.pathname;
@@ -826,7 +826,8 @@ $('save').onclick=()=>{
   call('fb_match_save',{p_room:ROOM,p_pin:pin,p_match:was||null,p_title:$('fT').value,p_team_a:$('nA').value,p_team_b:$('nB').value,p_odds_a:a,p_odds_b:b},id=>{stopEdit();if(!was)sel=+id;say(was?'Kampen er lagret.':'Kampen er opprettet. Deltakerne kan satse på den nå.')});
 };
 $('cancelEdit').onclick=()=>{stopEdit();render()};
-$('playersB').onclick=e=>{const b=e.target.closest('[data-rel]');if(!b||b.disabled)return;const id=+b.dataset.rel,nm=nameOf(id);arm('rel'+id,()=>call('fb_release_player',{p_room:ROOM,p_pin:pin,p_player:id},()=>say(`«${nm}» er frigjort. Personen kan melde seg på igjen med samme navn.`)))};
+$('playersB').onclick=e=>{const d=e.target.closest('[data-delp]');if(d&&!d.disabled){const id=+d.dataset.delp,nm=nameOf(id);arm('delp'+id,()=>call('fb_delete_player',{p_room:ROOM,p_pin:pin,p_player:id},()=>say(`«${nm}» og alle bettene er slettet.`)));return}
+  const b=e.target.closest('[data-rel]');if(!b||b.disabled)return;const id=+b.dataset.rel,nm=nameOf(id);arm('rel'+id,()=>call('fb_release_player',{p_room:ROOM,p_pin:pin,p_player:id},()=>say(`«${nm}» er frigjort. Personen kan melde seg på igjen med samme navn.`)))};
 $('delaySel').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)adm('fb_set_delay',{p_secs:+b.dataset.d})};
 $('betsB').onclick=e=>{const b=e.target.closest('[data-id]');if(b)adm('fb_delete_bet',{p_bet:+b.dataset.id})};
 $('reset').onclick=()=>arm('reset',()=>{pick=null;stopEdit();adm('fb_reset')});

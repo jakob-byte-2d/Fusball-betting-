@@ -9,7 +9,7 @@ Det spilles én kamp om gangen («På bordet nå»), men det kan satses på nest
 - **Forsinkelse på live-bett:** bett på kampen som er på bordet bekreftes etter 5 sekunder (kan endres i bookmaker-modus). Registreres et mål før det, annulleres bettet og innsatsen er tilbake.
 - **Storskjerm:** åpne lenken med `#skjerm` på en laptop. Viser kampen på bordet, siste bett, stilling og QR-kode, med popup ved nye bett og «MÅL!» med lyd.
 
-- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for i hver kamp. Navnet låses til mobilen; bookmakeren kan frigjøre det ved bytte av mobil.
+- **Deltakere** åpner lenken på sin egen mobil, skriver inn navnet sitt og får 1 000 Rambucks å satse for i hver kamp. Navnet låses til mobilen; bookmakeren kan frigjøre det ved bytte av mobil, eller slette deltakeren.
 - **Bookmakeren** åpner lenken med `#bookmaker` på slutten, velger en PIN første gang og har bookmaker-modusen på den mobilen etter det. Der opprettes kampene med lag og utgangsodds, og mål registreres per kamp.
 
 ## Slik justeres oddsen
@@ -27,9 +27,10 @@ Fra utgangsoddsen regner appen ut hvor stor sjanse hvert lag har til å vinne et
 - `supabase/v4.sql` – versjon 4: forsinkelse på live-bett (kjøres etter v3.sql)
 - `supabase/v5.sql` – versjon 5: usikkerhet om lagstyrken og tak 100 på resultat-odds (kjøres etter v4.sql)
 - `supabase/v6.sql` – versjon 6: deltakeren er låst til mobilen (kjøres etter v5.sql)
+- `supabase/v7.sql` – versjon 7: bookmakeren kan slette deltakere (kjøres etter v6.sql)
 
 ## Oppsett
 
-1. Kjør `supabase/schema.sql`, `supabase/v3.sql`, `supabase/v4.sql`, `supabase/v5.sql` og `supabase/v6.sql` i den rekkefølgen i Supabase-prosjektet.
+1. Kjør `supabase/schema.sql`, `supabase/v3.sql`, `supabase/v4.sql`, `supabase/v5.sql`, `supabase/v6.sql` og `supabase/v7.sql` i den rekkefølgen i Supabase-prosjektet.
 2. Fyll inn `url` og `key` (publiserbar nøkkel) i `config.js`.
 3. Slå på GitHub Pages for repoet (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).

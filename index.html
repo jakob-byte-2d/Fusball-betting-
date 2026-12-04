@@ -185,6 +185,9 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .board li:first-child{border-top:0}
 .board li.hint{display:block}
 .board small{display:block;color:var(--mute);font-size:13px}
+.board li.mine{background:color-mix(in srgb,var(--cyan) 10%,transparent);margin:0 -8px;padding-inline:8px;border-radius:4px}
+.num.pos{color:var(--accent)}
+.num.neg{color:var(--danger)}
 .rk{font:800 18px Figtree,sans-serif;color:var(--accent)}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:700}
 .rb{position:relative;display:inline-block;line-height:1;margin-right:.08em;font-weight:800}
@@ -589,7 +592,12 @@ const betList=(admin,m)=>{
 };
 const standings=()=>{
   const done=M.filter(m=>winner(m)>=0);
-  return{done,rows:P.map(p=>{const parts=done.map(m=>[m,result(p.id,m)]).filter(x=>x[1]!=null);return{p,parts,tot:parts.reduce((s,x)=>s+x[1],0)}}).sort((a,b)=>b.tot-a.tot||a.p.name.localeCompare(b.p.name,'nb'))};
+  // Gevinst eller tap: 1 000 per kamp er trukket fra, så den som ikke har tippet står på 0.
+  // Innsats i kamper som ikke er ferdige, telles ikke før kampen er avgjort, men vises som «i spill».
+  const open=M.filter(m=>winner(m)<0);
+  const rows=P.map(p=>{const parts=done.map(m=>[m,result(p.id,m)]).filter(x=>x[1]!=null);return{p,parts,tot:parts.reduce((s,x)=>s+x[1],0),inPlay:open.reduce((s,m)=>s+sumSt(betsOf(p.id,m.id)),0)}}).sort((a,b)=>b.tot-a.tot||a.p.name.localeCompare(b.p.name,'nb'));
+  for(const r of rows)r.rank=1+rows.filter(x=>x.tot>r.tot).length;
+  return{done,rows};
 };
 const renderPlay=()=>{
   const mp=P.find(x=>x.id===me),m=selMatch();
@@ -610,8 +618,11 @@ const renderPlay=()=>{
   $('betsTitle').textContent=m?`Bett i ${m.title}`:'Bett';
   $('betsP').innerHTML=betList(false,m);
   const{done,rows}=standings();
-  $('board').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="rk">${i+1}</span><span>${esc(r.p.name)}${r.p.id===me?' (deg)':''}${r.parts.length?`<small>${r.parts.map(x=>`${esc(x[0].title)}: ${sR(x[1])}`).join(' · ')}</small>`:''}</span><span class="num">${sR(r.tot)}</span></li>`).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
-  $('boardHint').textContent=done.length?'Summen av resultatene i ferdige kamper. Alle starter hver kamp med 1 000 Rambucks.':'Stillingen fylles ut når den første kampen er ferdig.';
+  $('board').innerHTML=rows.length?rows.map(r=>{
+    const det=[...r.parts.map(x=>`${esc(x[0].title)}: ${sR(x[1])}`),...(r.inPlay?[`${fR(r.inPlay)} i spill`]:[])];
+    return`<li${r.p.id===me?' class="mine"':''}><span class="rk">${r.rank}</span><span>${esc(r.p.name)}${r.p.id===me?' (deg)':''}${det.length?`<small>${det.join(' · ')}</small>`:''}</span><span class="num${r.tot>0?' pos':r.tot<0?' neg':''}">${sR(r.tot)}</span></li>`;
+  }).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
+  $('boardHint').textContent='Gevinst eller tap i ferdige kamper. Alle har 1 000 Rambucks per kamp, og det er trukket fra, så den som ikke har tippet, står på 0. Innsats i kamper som ikke er ferdige, vises som «i spill».';
 };
 const renderBook=()=>{
   $('lockBox').hidden=!!pin;$('adminBox').hidden=!pin;

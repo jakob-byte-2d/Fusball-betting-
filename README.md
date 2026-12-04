@@ -2,7 +2,7 @@
 
 *sustainable betting* – en enkel betting-app for fussball (første til 10). Det spilles med Rambucks (R med to streker), ikke ekte penger.
 
-Det spilles én kamp om gangen («På bordet nå»), men det kan satses på neste kamp på forhånd. Alle har R1 000 å satse for i hver kamp; gevinster betales ikke ut og overføres ikke mellom kamper. Stillingen summerer resultatene i ferdige kamper.
+Det spilles én kamp om gangen («På bordet nå»), men det kan satses på neste kamp på forhånd. Alle har R1 000 å satse for i hver kamp; gevinster betales ikke ut og overføres ikke mellom kamper. «Stilling» viser gevinst eller tap for alle deltakerne i ferdige kamper (1 000 per kamp er trukket fra, så den som ikke har tippet, står på 0), og hvor mye hver har i spill i kamper som ikke er ferdige.
 
 - **Vinner** og **Resultat** (eksakt sluttresultat, f.eks. 10–8). Første til 10 vinner.
 - **Dynamisk odds:** pengefordelingen flytter oddsen moderat (mer jo flere som har satset), og populære resultater får lavere odds (maks halvering). Kan slås av per kamp.

@@ -186,6 +186,12 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .board li.hint{display:block}
 .board small{display:block;color:var(--mute);font-size:13px}
 .board li.mine{background:color-mix(in srgb,var(--cyan) 10%,transparent);margin:0 -8px;padding-inline:8px;border-radius:4px}
+.bchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:2px;scrollbar-width:none}
+.bchip{flex:none;min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px}
+.bchip small{font-weight:500;color:var(--mute);font-size:12px}
+.bchip[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.bchip[aria-selected=true] small{color:#9fd8f2}
+@media (prefers-color-scheme:dark){.bchip[aria-selected=true]{background:#0a4590;border-color:#0a4590}}
 .num.pos{color:var(--accent)}
 .num.neg{color:var(--danger)}
 .rk{font:800 18px Figtree,sans-serif;color:var(--accent)}
@@ -315,7 +321,7 @@ body.tvmode>.bar,body.tvmode>.wrap,body.tvmode>.toast{display:none!important}
     </div>
     <div class="colst">
       <div class="card"><h2 id="betsTitle">Bett</h2><div id="betsP"></div></div>
-      <div class="card"><h2>Stilling</h2><ol class="board" id="board"></ol><p class="hint" id="boardHint"></p></div>
+      <div class="card"><h2>Stilling</h2><div class="bchips" id="boardSel" role="tablist" aria-label="Vis stilling for"></div><ol class="board" id="board"></ol><p class="hint" id="boardHint"></p></div>
     </div>
   </section>
 
@@ -441,7 +447,7 @@ const oddsAll=(m,bets)=>{
 
 // ---------- Tilstand ----------
 let sb=null,Rm=null,M=[],P=[],B=[],BA=[],O={},err='',loaded=false,busy=false,armed=null,armT,editing=null,qrDone=false,tvQrDone=false,toastT,moveT;
-let me=+ls('fb_me')||null,pin=ls('fb_pin')||'',pick=null,sel=null,mk='winner',seenBets=null;
+let me=+ls('fb_me')||null,pin=ls('fb_pin')||'',pick=null,sel=null,mk='winner',seenBets=null,boardSel='total';
 let tab=location.hash==='#bookmaker'?'book':'play';
 const prevLen={},pop={},lastOdds={},lastGoals={},moves={};
 const isTv=()=>location.hash==='#skjerm';
@@ -599,6 +605,34 @@ const standings=()=>{
   for(const r of rows)r.rank=1+rows.filter(x=>x.tot>r.tot).length;
   return{done,rows};
 };
+// Høyeste mulige utbetaling for en deltaker i en kamp som ikke er ferdig (beste mulige sluttresultat).
+const bestPayout=(pid,m)=>{const bs=betsOf(pid,m.id),s=score(m);let best=0;
+  for(let t=0;t<2;t++)for(let k=s[1-t];k<10;k++){const pay=bs.reduce((a,b)=>a+(b.team===t&&(b.market==='winner'||b.loser_goals===k)?payout(b):0),0);if(pay>best)best=pay}
+  return best};
+const tipsOf=(pid,m)=>[...new Set(betsOf(pid,m.id).map(b=>b.market==='winner'?esc(teamsOf(m)[b.team]):scoreLabel(b.team,b.loser_goals)))].join(' · ');
+const ranked=rows=>{rows.sort((a,b)=>b.v-a.v||a.p.name.localeCompare(b.p.name,'nb'));for(const r of rows)r.rank=1+rows.filter(x=>x.v>r.v).length;return rows};
+const boardRow=(r,val,cls,det)=>`<li${r.p.id===me?' class="mine"':''}><span class="rk">${r.rank}</span><span>${esc(r.p.name)}${r.p.id===me?' (deg)':''}${det?`<small>${det}</small>`:''}</span><span class="num${cls}">${val}</span></li>`;
+const renderBoard=()=>{
+  if(boardSel!=='total'&&!matchOf(boardSel))boardSel='total';
+  $('boardSel').innerHTML=`<button class="bchip" role="tab" data-b="total" aria-selected="${boardSel==='total'}">Totalt</button>`+M.map(m=>{const[s]=statusOf(m);return`<button class="bchip" role="tab" data-b="${m.id}" aria-selected="${boardSel===m.id}">${esc(m.title)}${winner(m)<0?` <small>${s.toLowerCase()}</small>`:''}</button>`}).join('');
+  if(!P.length){$('board').innerHTML='<li class="hint">Ingen deltakere ennå.</li>';$('boardHint').textContent='';return}
+  if(boardSel==='total'){
+    const{rows}=standings();
+    $('board').innerHTML=rows.map(r=>{const det=[...r.parts.map(x=>`${esc(x[0].title)}: ${sR(x[1])}`),...(r.inPlay?[`${fR(r.inPlay)} i spill`]:[])].join(' · ');return boardRow(r,sR(r.tot),r.tot>0?' pos':r.tot<0?' neg':'',det)}).join('');
+    $('boardHint').textContent='Gevinst eller tap i ferdige kamper. Alle har 1 000 Rambucks per kamp, og det er trukket fra, så den som ikke har tippet, står på 0. Innsats i kamper som ikke er ferdige, vises som «i spill».';
+    return;
+  }
+  const m=matchOf(boardSel);
+  if(winner(m)>=0){
+    const rows=ranked(P.map(p=>({p,v:result(p.id,m)??0})));
+    $('board').innerHTML=rows.map(r=>boardRow(r,sR(r.v),r.v>0?' pos':r.v<0?' neg':'',tipsOf(r.p.id,m))).join('');
+    $('boardHint').textContent=`Gevinst eller tap i ${m.title}. Den som ikke tippet i kampen, står på 0.`;
+  }else{
+    const rows=ranked(P.filter(p=>betsOf(p.id,m.id).length).map(p=>({p,v:bestPayout(p.id,m),st:sumSt(betsOf(p.id,m.id))})));
+    $('board').innerHTML=rows.length?rows.map(r=>boardRow(r,`kan få ${fR(r.v)}`,'',`${fR(r.st)} i spill · ${tipsOf(r.p.id,m)}`)).join(''):'<li class="hint">Ingen har tippet i denne kampen ennå.</li>';
+    $('boardHint').textContent=`${m.title} er ikke ferdig. Listen viser hvor mye hver kan få utbetalt på sitt beste mulige utfall.`;
+  }
+};
 const renderPlay=()=>{
   const mp=P.find(x=>x.id===me),m=selMatch();
   $('joinBox').hidden=!!mp;$('meBox').hidden=!mp;
@@ -617,12 +651,7 @@ const renderPlay=()=>{
   $('place').textContent=busy?'Sender …':!pm?'Velg en odds':!pm.open?'Betting er stengt':'Legg inn bett';
   $('betsTitle').textContent=m?`Bett i ${m.title}`:'Bett';
   $('betsP').innerHTML=betList(false,m);
-  const{done,rows}=standings();
-  $('board').innerHTML=rows.length?rows.map(r=>{
-    const det=[...r.parts.map(x=>`${esc(x[0].title)}: ${sR(x[1])}`),...(r.inPlay?[`${fR(r.inPlay)} i spill`]:[])];
-    return`<li${r.p.id===me?' class="mine"':''}><span class="rk">${r.rank}</span><span>${esc(r.p.name)}${r.p.id===me?' (deg)':''}${det.length?`<small>${det.join(' · ')}</small>`:''}</span><span class="num${r.tot>0?' pos':r.tot<0?' neg':''}">${sR(r.tot)}</span></li>`;
-  }).join(''):'<li class="hint">Ingen deltakere ennå.</li>';
-  $('boardHint').textContent='Gevinst eller tap i ferdige kamper. Alle har 1 000 Rambucks per kamp, og det er trukket fra, så den som ikke har tippet, står på 0. Innsats i kamper som ikke er ferdige, vises som «i spill».';
+  renderBoard();
 };
 const renderBook=()=>{
   $('lockBox').hidden=!!pin;$('adminBox').hidden=!pin;
@@ -735,6 +764,7 @@ $('bal').onclick=e=>{if(e.target.closest('#barJoin')){tab='play';render();$('new
 $('t-play').onclick=()=>{tab='play';render()};
 $('t-book').onclick=()=>{tab='book';render()};
 window.addEventListener('hashchange',()=>{if(location.hash==='#bookmaker')tab='book';render()});
+$('boardSel').onclick=e=>{const b=e.target.closest('[data-b]');if(b){boardSel=b.dataset.b==='total'?'total':+b.dataset.b;renderBoard()}};
 $('chips').onclick=e=>{const b=e.target.closest('[data-sel]');if(b){sel=+b.dataset.sel;render()}};
 $('matchView').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
